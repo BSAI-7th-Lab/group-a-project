@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SwarmDining — Live Floor & Swarm Canvas</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+    header {
+      background: #1e293b;
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #334155;
+    }
+    header h1 { font-size: 1.25rem; font-weight: 700; color: #38bdf8; display: flex; align-items: center; gap: 8px; }
+    .badge { background: #0369a1; color: #e0f2fe; padding: 2px 8px; border-radius: 9999px; font-size: 0.75rem; }
+    .controls { display: flex; gap: 12px; align-items: center; }
+    button {
+      background: #2563eb; color: #fff; border: none; padding: 8px 16px; border-radius: 6px;
+      cursor: pointer; font-weight: 600; font-size: 0.85rem; transition: background 0.15s;
+    }
+    button:hover { background: #1d4ed8; }
+    button.secondary { background: #334155; }
+    button.secondary:hover { background: #475569; }
+    .main-container { display: flex; flex: 1; height: calc(100vh - 60px); }
+    #canvas-container { flex: 1; position: relative; background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%); }
+    canvas { display: block; width: 100%; height: 100%; }
+    #sidebar {
+      width: 340px; background: #1e293b; border-left: 1px solid #334155;
+      padding: 16px; display: flex; flex-direction: column; gap: 16px; overflow-y: auto;
+    }
+    .panel { background: #0f172a; border-radius: 8px; padding: 14px; border: 1px solid #334155; }
+    .panel h2 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: #94a3b8; margin-bottom: 8px; }
+    .metric-row { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 0.9rem; }
+    .metric-val { font-weight: 700; color: #38bdf8; }
+    .pulse-legend { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; font-size: 0.75rem; }
+    .legend-item { display: flex; align-items: center; gap: 4px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot.hot { background: #ef4444; box-shadow: 0 0 6px #ef4444; }
+    .dot.bill { background: #f59e0b; box-shadow: 0 0 6px #f59e0b; }
+    .dot.drink { background: #06b6d4; box-shadow: 0 0 6px #06b6d4; }
+    .dot.waiter { background: #10b981; box-shadow: 0 0 8px #10b981; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>SwarmDining <span class="badge">PSO Floor Dispatch Live</span></h1>
+    <div class="controls">
+      <button id="btn-play-pause">Pause</button>
+      <button id="btn-next" class="secondary">Next Tick &rarr;</button>
+      <span id="tick-counter" style="font-size: 0.9rem; color: #94a3b8;">Tick: 1 / 10</span>
+    </div>
+  </header>
+  <div class="main-container">
+    <div id="canvas-container">
+      <canvas id="floor-canvas"></canvas>
+    </div>
+    <div id="sidebar">
+      <div class="panel">
+        <h2>Live Swarm Telemetry</h2>
+        <div class="metric-row"><span>Tick Latency:</span><span class="metric-val" id="val-latency">-- ms</span></div>
+        <div class="metric-row"><span>Swarm Fitness:</span><span class="metric-val" id="val-fitness">--</span></div>
+        <div class="metric-row"><span>Warm-Start Seed:</span><span class="metric-val" id="val-warm">--</span></div>
+        <div class="metric-row"><span>Hot-Food Wait:</span><span class="metric-val" id="val-hot">-- s</span></div>
+        <div class="metric-row"><span>Walk Distance:</span><span class="metric-val" id="val-walk">-- s</span></div>
+        <div class="metric-row"><span>Active Tasks:</span><span class="metric-val" id="val-tasks">--</span></div>
+      </div>
+      <div class="panel">
+        <h2>Live Waiter Assignments</h2>
+        <div id="assignment-list" style="font-size: 0.82rem; line-height: 1.5; color: #cbd5e1;"></div>
+      </div>
+      <div class="panel">
+        <h2>Map Elements</h2>
+        <div class="pulse-legend">
+          <div class="legend-item"><span class="dot hot"></span> Hot Food</div>
+          <div class="legend-item"><span class="dot bill"></span> Bill Request</div>
+          <div class="legend-item"><span class="dot drink"></span> Drink Refill</div>
+          <div class="legend-item"><span class="dot waiter"></span> Waiter Position</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const simData = {"total_ticks": 12, "seed": 42, "n_waiters": 5, "initial_tasks": 15, "final_active_tasks": 6, "avg_tick_elapsed_ms": 14.59, "min_tick_elapsed_ms": 5.1, "max_tick_elapsed_ms": 42.6, "avg_fitness": 1458.66, "avg_hot_wait_s": 164.71, "avg_walk_s": 197.06, "avg_completion_s": 97.38, "ticks": [{"tick_id": 1, "timestamp": 1700000000.0, "warm_start": false, "elapsed_ms": 42.6, "fitness": 5098.89, "iterations": 20, "evaluations": 630, "metrics": {"completion_s": 174.4, "hot_wait_s": 758.3, "bill_wait_s": 320.6, "walk_s": 448.5, "imbalance": 9.65, "capacity_violations": 0}, "active_tasks_count": 14, "completed_in_tick": 5, "arrivals_in_tick": 4, "assignments": {"W1": [{"task_id": "task_3", "table_id": "T1", "type": "deliver_food", "eta_s": 33.8}, {"task_id": "task_15", "table_id": "T6", "type": "deliver_food", "eta_s": 82.4}, {"task_id": "task_7", "table_id": "T6", "type": "deliver_food", "eta_s": 141.4}], "W2": [{"task_id": "task_5", "table_id": "T2", "type": "deliver_food", "eta_s": 28.6}, {"task_id": "task_11", "table_id": "T3", "type": "deliver_food", "eta_s": 82.4}, {"task_id": "task_8", "table_id": "T5", "type": "bill", "eta_s": 118.0}], "W3": [{"task_id": "task_12", "table_id": "T11", "type": "deliver_food", "eta_s": 45.5}, {"task_id": "task_9", "table_id": "T11", "type": "bill", "eta_s": 65.5}, {"task_id": "task_4", "table_id": "T5", "type": "clear", "eta_s": 121.1}], "W4": [{"task_id": "task_1", "table_id": "T11", "type": "deliver_food", "eta_s": 39.0}, {"task_id": "task_10", "table_id": "T3", "type": "bill", "eta_s": 69.4}, {"task_id": "task_6", "table_id": "T11", "type": "deliver_drink", "eta_s": 153.6}], "W5": [{"task_id": "task_13", "table_id": "T11", "type": "deliver_food", "eta_s": 65.0}, {"task_id": "task_14", "table_id": "T1", "type": "clear", "eta_s": 105.8}, {"task_id": "task_2", "table_id": "T10", "type": "deliver_drink", "eta_s": 159.4}]}}, {"tick_id": 2, "timestamp": 1700000030.0, "warm_start": true, "elapsed_ms": 16.0, "fitness": 3918.71, "iterations": 10, "evaluations": 330, "metrics": {"completion_s": 170.8, "hot_wait_s": 465.8, "bill_wait_s": 557.1, "walk_s": 397.8, "imbalance": 14.82, "capacity_violations": 0}, "active_tasks_count": 14, "completed_in_tick": 5, "arrivals_in_tick": 5, "assignments": {"W1": [{"task_id": "task_7", "table_id": "T6", "type": "deliver_food", "eta_s": 28.6}, {"task_id": "task_11", "table_id": "T3", "type": "deliver_food", "eta_s": 87.6}, {"task_id": "task_6", "table_id": "T11", "type": "deliver_drink", "eta_s": 151.8}], "W2": [{"task_id": "task_15", "table_id": "T6", "type": "deliver_food", "eta_s": 33.8}, {"task_id": "task_17", "table_id": "T9", "type": "bill", "eta_s": 64.2}, {"task_id": "task_10", "table_id": "T3", "type": "bill", "eta_s": 125.0}], "W3": [{"task_id": "task_16", "table_id": "T12", "type": "deliver_food", "eta_s": 65.0}, {"task_id": "task_19", "table_id": "T7", "type": "bill", "eta_s": 95.4}, {"task_id": "task_4", "table_id": "T5", "type": "clear", "eta_s": 145.8}], "W4": [{"task_id": "task_8", "table_id": "T5", "type": "bill", "eta_s": 15.6}, {"task_id": "task_2", "table_id": "T10", "type": "deliver_drink", "eta_s": 79.0}, {"task_id": "task_9", "table_id": "T11", "type": "bill", "eta_s": 99.2}], "W5": [{"task_id": "task_18", "table_id": "T12", "type": "deliver_food", "eta_s": 65.0}, {"task_id": "task_14", "table_id": "T1", "type": "clear", "eta_s": 111.0}]}}, {"tick_id": 3, "timestamp": 1700000060.0, "warm_start": true, "elapsed_ms": 25.0, "fitness": 2010.99, "iterations": 10, "evaluations": 330, "metrics": {"completion_s": 149.6, "hot_wait_s": 170.0, "bill_wait_s": 377.4, "walk_s": 275.6, "imbalance": 16.62, "capacity_violations": 0}, "active_tasks_count": 10, "completed_in_tick": 5, "arrivals_in_tick": 1, "assignments": {"W1": [{"task_id": "task_11", "table_id": "T3", "type": "deliver_food", "eta_s": 39.0}, {"task_id": "task_10", "table_id": "T3", "type": "bill", "eta_s": 59.0}, {"task_id": "task_21", "table_id": "T11", "type": "clear", "eta_s": 109.4}], "W2": [{"task_id": "task_9", "table_id": "T11", "type": "bill", "eta_s": 10.4}, {"task_id": "task_6", "table_id": "T11", "type": "deliver_drink", "eta_s": 84.2}], "W3": [{"task_id": "task_19", "table_id": "T7", "type": "bill", "eta_s": 10.4}, {"task_id": "task_20", "table_id": "T3", "type": "bill", "eta_s": 55.6}, {"task_id": "task_2", "table_id": "T10", "type": "deliver_drink", "eta_s": 134.6}], "W4": [{"task_id": "task_23", "table_id": "T7", "type": "deliver_food", "eta_s": 39.0}, {"task_id": "task_4", "table_id": "T5", "type": "clear", "eta_s": 69.4}, {"task_id": "task_22", "table_id": "T10", "type": "deliver_drink", "eta_s": 117.8}], "W5": [{"task_id": "task_17", "table_id": "T9", "type": "bill", "eta_s": 15.6}, {"task_id": "task_14", "table_id": "T1", "type": "clear", "eta_s": 66.0}, {"task_id": "task_24", "table_id": "T10", "type": "deliver_drink", "eta_s": 119.6}]}}, {"tick_id": 4, "timestamp": 1700000090.0, "warm_start": true, "elapsed_ms": 15.2, "fitness": 864.58, "iterations": 10, "evaluations": 330, "metrics": {"completion_s": 109.2, "hot_wait_s": 49.4, "bill_wait_s": 129.5, "walk_s": 210.6, "imbalance": 14.78, "capacity_violations": 0}, "active_tasks_count": 9, "completed_in_tick": 5, "arrivals_in_tick": 4, "assignments": {"W1": [{"task_id": "task_10", "table_id": "T3", "type": "bill", "eta_s": 0.0}, {"task_id": "task_21", "table_id": "T11", "type": "clear", "eta_s": 50.4}], "W2": [{"task_id": "task_6", "table_id": "T11", "type": "deliver_drink", "eta_s": 33.8}, {"task_id": "task_24", "table_id": "T10", "type": "deliver_drink", "eta_s": 77.4}], "W3": [{"task_id": "task_20", "table_id": "T3", "type": "bill", "eta_s": 5.2}, {"task_id": "task_22", "table_id": "T10", "type": "deliver_drink", "eta_s": 84.2}], "W4": [{"task_id": "task_14", "table_id": "T1", "type": "clear", "eta_s": 15.6}, {"task_id": "task_4", "table_id": "T5", "type": "clear", "eta_s": 45.8}, {"task_id": "task_2", "table_id": "T10", "type": "deliver_drink", "eta_s": 94.2}], "W5": [{"task_id": "task_25", "table_id": "T11", "type": "deliver_food", "eta_s": 49.4}]}}, {"tick_id": 5, "timestamp": 1700000120.0, "warm_start": true, "elapsed_ms": 17.5, "fitness": 490.5, "iterations": 10, "evaluations": 330, "metrics": {"completion_s": 95.6, "hot_wait_s": 0.0, "bill_wait_s": 76.4, "walk_s": 143.0, "imbalance": 13.9, "capacity_violations": 0}, "active_tasks_count": 8, "completed_in_tick": 5, "arrivals_in_tick": 4, "assignments": {"W1": [{"task_id": "task_22", "table_id": "T10", "type": "deliver_drink", "eta_s": 39.0}], "W2": [{"task_id": "task_28", "table_id": "T9", "type": "bill", "eta_s": 10.4}, {"task_id": "task_2", "table_id": "T10", "type": "deliver_drink", "eta_s": 68.6}], "W3": [{"task_id": "task_29", "table_id": "T4", "type": "bill", "eta_s": 5.2}, {"task_id": "task_21", "table_id": "T11", "type": "clear", "eta_s": 60.8}], "W4": [{"task_id": "task_26", "table_id": "T2", "type": "bill", "eta_s": 5.2}, {"task_id": "task_27", "table_id": "T5", "type": "bill", "eta_s": 55.6}], "W5": [{"task_id": "task_24", "table_id": "T10", "type": "deliver_drink", "eta_s": 28.6}, {"task_id": "task_4", "table_id": "T5", "type": "clear", "eta_s": 54.0}]}}, {"tick_id": 6, "timestamp": 1700000150.0, "warm_start": true, "elapsed_ms": 14.3, "fitness": 1029.27, "iterations": 10, "evaluations": 330, "metrics": {"completion_s": 88.6, "hot_wait_s": 111.8, "bill_wait_s": 78.6, "walk_s": 163.8, "imbalance": 10.46, "capacity_violations": 0}, "active_tasks_count": 5, "completed_in_tick": 5, "arrivals_in_tick": 2, "assignments": {"W1": [{"task_id": "task_30", "table_id": "T5", "type": "deliver_drink", "eta_s": 23.4}, {"task_id": "task_4", "table_id": "T5", "type": "clear", "eta_s": 38.4}], "W2": [{"task_id": "task_2", "table_id": "T10", "type": "deliver_drink", "eta_s": 18.2}, {"task_id": "task_21", "table_id": "T11", "type": "clear", "eta_s": 38.4}], "W3": [{"task_id": "task_32", "table_id": "T10", "type": "deliver_food", "eta_s": 49.4}], "W4": [{"task_id": "task_31", "table_id": "T1", "type": "deliver_food", "eta_s": 23.4}, {"task_id": "task_27", "table_id": "T5", "type": "bill", "eta_s": 48.6}], "W5": [{"task_id": "task_33", "table_id": "T2", "type": "deliver_food", "eta_s": 39.0}]}}, {"tick_id": 7, "timestamp": 1700000180.0, "warm_start": true, "elapsed_ms": 10.1, "fitness": 329.1, "iterations": 10, "evaluations": 330, "metrics": {"completion_s": 59.2, "hot_wait_s": 0.0, "bill_wait_s": 70.4, "walk_s": 75.4, "imbalance": 9.9, "capacity_violations": 0}, "active_tasks_count": 2, "completed_in_tick": 5, "arrivals_in_tick": 2, "assignments": {"W1": [{"task_id": "task_21", "table_id": "T11", "type": "clear", "eta_s": 15.6}], "W2": [{"task_id": "task_35", "table_id": "T4", "type": "deliver_drink", "eta_s": 44.2}], "W3": [{"task_id": "task_34", "table_id": "T10", "type": "bill", "eta_s": 0.0}], "W4": [{"task_id": "task_4", "table_id": "T5", "type": "clear", "eta_s": 5.2}], "W5": [{"task_id": "task_27", "table_id": "T5", "type": "bill", "eta_s": 10.4}]}}, {"tick_id": 8, "timestamp": 1700000210.0, "warm_start": true, "elapsed_ms": 5.1, "fitness": 465.61, "iterations": 10, "evaluations": 330, "metrics": {"completion_s": 59.0, "hot_wait_s": 39.0, "bill_wait_s": 0.0, "walk_s": 72.8, "imbalance": 26.6, "capacity_violations": 0}, "active_tasks_count": 5, "completed_in_tick": 2, "arrivals_in_tick": 5, "assignments": {"W1": [], "W2": [], "W3": [], "W4": [{"task_id": "task_37", "table_id": "T4", "type": "deliver_food", "eta_s": 39.0}], "W5": [{"task_id": "task_36", "table_id": "T2", "type": "deliver_drink", "eta_s": 33.8}]}}, {"tick_id": 9, "timestamp": 1700000240.0, "warm_start": true, "elapsed_ms": 9.2, "fitness": 1162.89, "iterations": 10, "evaluations": 330, "metrics": {"completion_s": 64.2, "hot_wait_s": 166.4, "bill_wait_s": 5.2, "walk_s": 171.6, "imbalance": 7.7, "capacity_violations": 0}, "active_tasks_count": 4, "completed_in_tick": 5, "arrivals_in_tick": 4, "assignments": {"W1": [{"task_id": "task_40", "table_id": "T5", "type": "deliver_food", "eta_s": 44.2}], "W2": [{"task_id": "task_38", "table_id": "T6", "type": "deliver_food", "eta_s": 44.2}], "W3": [{"task_id": "task_39", "table_id": "T9", "type": "deliver_food", "eta_s": 44.2}], "W4": [{"task_id": "task_41", "table_id": "T8", "type": "bill", "eta_s": 5.2}], "W5": [{"task_id": "task_42", "table_id": "T9", "type": "deliver_food", "eta_s": 33.8}]}}, {"tick_id": 10, "timestamp": 1700000270.0, "warm_start": true, "elapsed_ms": 7.3, "fitness": 550.29, "iterations": 10, "evaluations": 330, "metrics": {"completion_s": 64.2, "hot_wait_s": 44.2, "bill_wait_s": 0.0, "walk_s": 135.2, "imbalance": 21.9, "capacity_violations": 0}, "active_tasks_count": 3, "completed_in_tick": 4, "arrivals_in_tick": 3, "assignments": {"W1": [{"task_id": "task_46", "table_id": "T11", "type": "deliver_food", "eta_s": 44.2}], "W2": [{"task_id": "task_45", "table_id": "T12", "type": "deliver_drink", "eta_s": 39.0}], "W3": [{"task_id": "task_44", "table_id": "T7", "type": "deliver_drink", "eta_s": 28.6}], "W4": [], "W5": [{"task_id": "task_43", "table_id": "T6", "type": "deliver_drink", "eta_s": 23.4}]}}, {"tick_id": 11, "timestamp": 1700000300.0, "warm_start": true, "elapsed_ms": 5.2, "fitness": 769.49, "iterations": 10, "evaluations": 330, "metrics": {"completion_s": 64.4, "hot_wait_s": 83.2, "bill_wait_s": 0.0, "walk_s": 132.6, "imbalance": 30.7, "capacity_violations": 0}, "active_tasks_count": 3, "completed_in_tick": 3, "arrivals_in_tick": 3, "assignments": {"W1": [{"task_id": "task_49", "table_id": "T4", "type": "deliver_drink", "eta_s": 49.4}], "W2": [], "W3": [{"task_id": "task_48", "table_id": "T5", "type": "deliver_food", "eta_s": 39.0}], "W4": [], "W5": [{"task_id": "task_47", "table_id": "T7", "type": "deliver_food", "eta_s": 44.2}]}}, {"tick_id": 12, "timestamp": 1700000330.0, "warm_start": true, "elapsed_ms": 7.6, "fitness": 813.57, "iterations": 10, "evaluations": 330, "metrics": {"completion_s": 69.4, "hot_wait_s": 88.4, "bill_wait_s": 0.0, "walk_s": 137.8, "imbalance": 31.66, "capacity_violations": 0}, "active_tasks_count": 6, "completed_in_tick": 3, "arrivals_in_tick": 6, "assignments": {"W1": [], "W2": [{"task_id": "task_52", "table_id": "T8", "type": "deliver_drink", "eta_s": 49.4}], "W3": [{"task_id": "task_51", "table_id": "T7", "type": "deliver_food", "eta_s": 39.0}], "W4": [], "W5": [{"task_id": "task_50", "table_id": "T4", "type": "deliver_food", "eta_s": 49.4}]}}]};
+    const floorplan = {"sec_per_m": 1.3, "nodes": [{"id": "kitchen_pass", "x": 0.0, "y": 0.0}, {"id": "bar", "x": 0.0, "y": 12.0}, {"id": "entrance", "x": 20.0, "y": 0.0}, {"id": "T1", "x": 4.0, "y": 3.0}, {"id": "T2", "x": 8.0, "y": 3.0}, {"id": "T3", "x": 12.0, "y": 3.0}, {"id": "T4", "x": 16.0, "y": 3.0}, {"id": "T5", "x": 4.0, "y": 7.0}, {"id": "T6", "x": 8.0, "y": 7.0}, {"id": "T7", "x": 12.0, "y": 7.0}, {"id": "T8", "x": 16.0, "y": 7.0}, {"id": "T9", "x": 4.0, "y": 11.0}, {"id": "T10", "x": 8.0, "y": 11.0}, {"id": "T11", "x": 12.0, "y": 11.0}, {"id": "T12", "x": 16.0, "y": 11.0}]};
+
+    const canvas = document.getElementById("floor-canvas");
+    const ctx = canvas.getContext("2d");
+    let currentTickIdx = 0;
+    let isPlaying = true;
+    let animProgress = 0.0;
+    let lastTime = performance.now();
+
+    function resize() {
+      canvas.width = canvas.parentElement.clientWidth;
+      canvas.height = canvas.parentElement.clientHeight;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    // Floorplan node bounds
+    let minX = 0, maxX = 25, minY = 0, maxY = 15;
+    floorplan.nodes.forEach(n => {
+      if (n.x > maxX) maxX = n.x + 2;
+      if (n.y > maxY) maxY = n.y + 2;
+    });
+
+    function toScreen(x, y) {
+      const padding = 60;
+      const scaleX = (canvas.width - padding * 2) / (maxX - minX);
+      const scaleY = (canvas.height - padding * 2) / (maxY - minY);
+      const scale = Math.min(scaleX, scaleY);
+      return {
+        x: padding + (x - minX) * scale + (canvas.width - padding * 2 - (maxX - minX) * scale) / 2,
+        y: canvas.height - (padding + (y - minY) * scale + (canvas.height - padding * 2 - (maxY - minY) * scale) / 2)
+      };
+    }
+
+    function getNodePos(id) {
+      const node = floorplan.nodes.find(n => n.id === id);
+      return node ? toScreen(node.x, node.y) : { x: 100, y: 100 };
+    }
+
+    function updateHUD() {
+      const tick = simData.ticks[currentTickIdx];
+      document.getElementById("tick-counter").innerText = `Tick: ${currentTickIdx + 1} / ${simData.total_ticks}`;
+      document.getElementById("val-latency").innerText = `${tick.elapsed_ms} ms`;
+      document.getElementById("val-fitness").innerText = tick.fitness.toFixed(1);
+      document.getElementById("val-warm").innerText = tick.warm_start ? "Active (Warm)" : "Initial (Cold)";
+      document.getElementById("val-hot").innerText = `${tick.metrics.hot_wait_s} s`;
+      document.getElementById("val-walk").innerText = `${tick.metrics.walk_s} s`;
+      document.getElementById("val-tasks").innerText = tick.active_tasks_count;
+
+      const list = document.getElementById("assignment-list");
+      list.innerHTML = "";
+      Object.entries(tick.assignments).forEach(([wid, tasks]) => {
+        const row = document.createElement("div");
+        row.style.marginBottom = "4px";
+        const taskStr = tasks.map(t => `<b style="color:#38bdf8">${t.table_id}</b> (${t.type})`).join(" &rarr; ");
+        row.innerHTML = `<span style="color:#10b981;font-weight:bold">${wid}:</span> ${taskStr || "<i>idle</i>"}`;
+        list.appendChild(row);
+      });
+    }
+
+    function render(now) {
+      const dt = (now - lastTime) / 1000;
+      lastTime = now;
+
+      if (isPlaying) {
+        animProgress += dt * 0.4;
+        if (animProgress >= 1.0) {
+          animProgress = 0.0;
+          currentTickIdx = (currentTickIdx + 1) % simData.ticks.length;
+          updateHUD();
+        }
+      }
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // 1. Draw floor grid paths
+      ctx.strokeStyle = "rgba(51, 65, 85, 0.4)";
+      ctx.lineWidth = 1;
+      floorplan.nodes.forEach(n1 => {
+        floorplan.nodes.forEach(n2 => {
+          if (n1.id !== n2.id && (Math.abs(n1.x - n2.x) < 5 || Math.abs(n1.y - n2.y) < 5)) {
+            const p1 = toScreen(n1.x, n1.y);
+            const p2 = toScreen(n2.x, n2.y);
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.stroke();
+          }
+        });
+      });
+
+      // 2. Draw Nodes (Tables, Kitchen Pass, Bar)
+      floorplan.nodes.forEach(n => {
+        const p = toScreen(n.x, n.y);
+        const isKitchen = n.id === "kitchen_pass";
+        const isBar = n.id === "bar";
+
+        ctx.fillStyle = isKitchen ? "#dc2626" : (isBar ? "#d97706" : "#1e293b");
+        ctx.strokeStyle = "#475569";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, isKitchen || isBar ? 18 : 14, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "10px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(n.id, p.x, p.y + 4);
+      });
+
+      // 3. Draw active glowing task rings
+      const tick = simData.ticks[currentTickIdx];
+      const pulse = Math.sin(now * 0.006) * 4;
+      Object.values(tick.assignments).forEach(tasks => {
+        tasks.forEach(t => {
+          const p = getNodePos(t.table_id);
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 16 + pulse, 0, Math.PI * 2);
+          ctx.strokeStyle = t.type === "deliver_food" ? "rgba(239, 68, 68, 0.8)" :
+                           (t.type === "bill" ? "rgba(245, 158, 11, 0.8)" : "rgba(6, 182, 212, 0.8)");
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+        });
+      });
+
+      // 4. Draw moving Waiters along planned dispatch stops
+      Object.entries(tick.assignments).forEach(([wid, tasks], idx) => {
+        let startNode = "kitchen_pass";
+        let targetNode = tasks.length > 0 ? tasks[0].table_id : "entrance";
+
+        const pStart = getNodePos(startNode);
+        const pTarget = getNodePos(targetNode);
+
+        // Interpolate position based on animProgress
+        const curX = pStart.x + (pTarget.x - pStart.x) * animProgress;
+        const curY = pStart.y + (pTarget.y - pStart.y) * animProgress;
+
+        // Path trail
+        ctx.strokeStyle = "rgba(16, 185, 129, 0.3)";
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(pStart.x, pStart.y);
+        ctx.lineTo(pTarget.x, pTarget.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Waiter Dot
+        ctx.fillStyle = "#10b981";
+        ctx.beginPath();
+        ctx.arc(curX, curY, 8, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 9px sans-serif";
+        ctx.fillText(wid, curX, curY - 10);
+      });
+
+      requestAnimationFrame(render);
+    }
+
+    document.getElementById("btn-play-pause").addEventListener("click", () => {
+      isPlaying = !isPlaying;
+      document.getElementById("btn-play-pause").innerText = isPlaying ? "Pause" : "Play";
+    });
+
+    document.getElementById("btn-next").addEventListener("click", () => {
+      currentTickIdx = (currentTickIdx + 1) % simData.ticks.length;
+      animProgress = 0.0;
+      updateHUD();
+    });
+
+    updateHUD();
+    requestAnimationFrame(render);
+  </script>
+</body>
+</html>

@@ -1,0 +1,177 @@
+{
+  "num_runs": 5,
+  "n_tasks": 15,
+  "n_waiters": 5,
+  "averages": {
+    "swarm_pso": {
+      "completion_s": 190.5,
+      "hot_wait_s": 827.64,
+      "walk_s": 472.16,
+      "imbalance": 15.81,
+      "fitness": 5416.76,
+      "elapsed_ms": 11.78
+    },
+    "greedy": {
+      "completion_s": 233.52,
+      "hot_wait_s": 1009.34,
+      "walk_s": 447.46,
+      "imbalance": 65.96,
+      "fitness": 6812.04,
+      "elapsed_ms": 0.11
+    },
+    "round_robin": {
+      "completion_s": 205.08,
+      "hot_wait_s": 1146.4,
+      "walk_s": 492.44,
+      "imbalance": 22.46,
+      "fitness": 7163.57,
+      "elapsed_ms": 0.08
+    }
+  },
+  "swarm_improvements": {
+    "vs_round_robin": {
+      "hot_wait_reduction_pct": 27.8,
+      "walk_distance_reduction_pct": 4.1,
+      "completion_time_reduction_pct": 7.1,
+      "fitness_improvement_pct": 24.4
+    },
+    "vs_greedy": {
+      "hot_wait_reduction_pct": 18.0,
+      "walk_distance_reduction_pct": -5.5,
+      "completion_time_reduction_pct": 18.4,
+      "fitness_improvement_pct": 20.5
+    }
+  },
+  "runs": [
+    {
+      "swarm_pso": {
+        "fitness": 4643.8,
+        "completion_s": 187.2,
+        "hot_wait_s": 700.5,
+        "walk_s": 483.6,
+        "imbalance": 12.95,
+        "elapsed_ms": 12.0
+      },
+      "greedy": {
+        "fitness": 5692.5165315245995,
+        "completion_s": 231.6,
+        "hot_wait_s": 769.9,
+        "walk_s": 475.8,
+        "imbalance": 69.1,
+        "elapsed_ms": 0.1
+      },
+      "round_robin": {
+        "fitness": 6248.091845281609,
+        "completion_s": 192.4,
+        "hot_wait_s": 996.0,
+        "walk_s": 475.8,
+        "imbalance": 11.19,
+        "elapsed_ms": 0.07
+      }
+    },
+    {
+      "swarm_pso": {
+        "fitness": 6122.21,
+        "completion_s": 168.7,
+        "hot_wait_s": 1059.1,
+        "walk_s": 422.5,
+        "imbalance": 9.07,
+        "elapsed_ms": 12.5
+      },
+      "greedy": {
+        "fitness": 7910.644535868448,
+        "completion_s": 225.2,
+        "hot_wait_s": 1356.1,
+        "walk_s": 406.9,
+        "imbalance": 59.9,
+        "elapsed_ms": 0.12
+      },
+      "round_robin": {
+        "fitness": 7368.849251257256,
+        "completion_s": 197.0,
+        "hot_wait_s": 1232.4,
+        "walk_s": 440.7,
+        "imbalance": 30.95,
+        "elapsed_ms": 0.11
+      }
+    },
+    {
+      "swarm_pso": {
+        "fitness": 4903.18,
+        "completion_s": 176.8,
+        "hot_wait_s": 668.8,
+        "walk_s": 404.3,
+        "imbalance": 9.41,
+        "elapsed_ms": 12.0
+      },
+      "greedy": {
+        "fitness": 7049.986652755765,
+        "completion_s": 255.6,
+        "hot_wait_s": 937.3,
+        "walk_s": 371.8,
+        "imbalance": 93.97,
+        "elapsed_ms": 0.13
+      },
+      "round_robin": {
+        "fitness": 6907.237376026732,
+        "completion_s": 187.2,
+        "hot_wait_s": 1068.4,
+        "walk_s": 464.1,
+        "imbalance": 11.17,
+        "elapsed_ms": 0.07
+      }
+    },
+    {
+      "swarm_pso": {
+        "fitness": 3330.98,
+        "completion_s": 193.8,
+        "hot_wait_s": 353.0,
+        "walk_s": 400.4,
+        "imbalance": 24.35,
+        "elapsed_ms": 11.1
+      },
+      "greedy": {
+        "fitness": 3786.783120229028,
+        "completion_s": 183.4,
+        "hot_wait_s": 406.8,
+        "walk_s": 343.2,
+        "imbalance": 38.32,
+        "elapsed_ms": 0.1
+      },
+      "round_robin": {
+        "fitness": 4594.689344895953,
+        "completion_s": 188.6,
+        "hot_wait_s": 602.6,
+        "walk_s": 400.4,
+        "imbalance": 18.25,
+        "elapsed_ms": 0.07
+      }
+    },
+    {
+      "swarm_pso": {
+        "fitness": 8083.62,
+        "completion_s": 226.0,
+        "hot_wait_s": 1356.8,
+        "walk_s": 650.0,
+        "imbalance": 23.28,
+        "elapsed_ms": 11.3
+      },
+      "greedy": {
+        "fitness": 9620.287832356205,
+        "completion_s": 271.8,
+        "hot_wait_s": 1576.6,
+        "walk_s": 639.6,
+        "imbalance": 68.51,
+        "elapsed_ms": 0.1
+      },
+      "round_robin": {
+        "fitness": 10698.958281110732,
+        "completion_s": 260.2,
+        "hot_wait_s": 1832.6,
+        "walk_s": 681.2,
+        "imbalance": 40.76,
+        "elapsed_ms": 0.07
+      }
+    }
+  ]
+}

@@ -1,0 +1,848 @@
+{
+  "total_ticks": 10,
+  "seed": 42,
+  "n_waiters": 5,
+  "initial_tasks": 15,
+  "final_active_tasks": 3,
+  "avg_tick_elapsed_ms": 11.27,
+  "min_tick_elapsed_ms": 4.3,
+  "max_tick_elapsed_ms": 43.4,
+  "avg_fitness": 1616.08,
+  "avg_hot_wait_s": 184.54,
+  "avg_walk_s": 214.11,
+  "avg_completion_s": 111.5,
+  "ticks": [
+    {
+      "tick_id": 1,
+      "timestamp": 1700000000.0,
+      "warm_start": false,
+      "elapsed_ms": 43.4,
+      "fitness": 4956.41,
+      "iterations": 20,
+      "evaluations": 630,
+      "metrics": {
+        "completion_s": 219.8,
+        "hot_wait_s": 695.4,
+        "bill_wait_s": 345.3,
+        "walk_s": 396.5,
+        "imbalance": 41.71,
+        "capacity_violations": 0
+      },
+      "active_tasks_count": 14,
+      "completed_in_tick": 5,
+      "arrivals_in_tick": 4,
+      "assignments": {
+        "W1": [
+          {
+            "task_id": "task_12",
+            "table_id": "T11",
+            "type": "deliver_food",
+            "eta_s": 54.6
+          },
+          {
+            "task_id": "task_9",
+            "table_id": "T11",
+            "type": "bill",
+            "eta_s": 74.6
+          }
+        ],
+        "W2": [
+          {
+            "task_id": "task_5",
+            "table_id": "T2",
+            "type": "deliver_food",
+            "eta_s": 28.6
+          },
+          {
+            "task_id": "task_7",
+            "table_id": "T6",
+            "type": "deliver_food",
+            "eta_s": 82.4
+          },
+          {
+            "task_id": "task_8",
+            "table_id": "T5",
+            "type": "bill",
+            "eta_s": 107.6
+          }
+        ],
+        "W3": [
+          {
+            "task_id": "task_3",
+            "table_id": "T1",
+            "type": "deliver_food",
+            "eta_s": 24.7
+          },
+          {
+            "task_id": "task_1",
+            "table_id": "T11",
+            "type": "deliver_food",
+            "eta_s": 83.7
+          }
+        ],
+        "W4": [
+          {
+            "task_id": "task_11",
+            "table_id": "T3",
+            "type": "deliver_food",
+            "eta_s": 28.6
+          },
+          {
+            "task_id": "task_15",
+            "table_id": "T6",
+            "type": "deliver_food",
+            "eta_s": 87.6
+          },
+          {
+            "task_id": "task_4",
+            "table_id": "T5",
+            "type": "clear",
+            "eta_s": 112.8
+          },
+          {
+            "task_id": "task_2",
+            "table_id": "T10",
+            "type": "deliver_drink",
+            "eta_s": 161.2
+          },
+          {
+            "task_id": "task_6",
+            "table_id": "T11",
+            "type": "deliver_drink",
+            "eta_s": 204.8
+          }
+        ],
+        "W5": [
+          {
+            "task_id": "task_13",
+            "table_id": "T11",
+            "type": "deliver_food",
+            "eta_s": 65.0
+          },
+          {
+            "task_id": "task_10",
+            "table_id": "T3",
+            "type": "bill",
+            "eta_s": 95.4
+          },
+          {
+            "task_id": "task_14",
+            "table_id": "T1",
+            "type": "clear",
+            "eta_s": 145.8
+          }
+        ]
+      }
+    },
+    {
+      "tick_id": 2,
+      "timestamp": 1700000030.0,
+      "warm_start": true,
+      "elapsed_ms": 10.7,
+      "fitness": 3838.26,
+      "iterations": 10,
+      "evaluations": 330,
+      "metrics": {
+        "completion_s": 194.8,
+        "hot_wait_s": 478.5,
+        "bill_wait_s": 435.5,
+        "walk_s": 371.8,
+        "imbalance": 27.0,
+        "capacity_violations": 0
+      },
+      "active_tasks_count": 14,
+      "completed_in_tick": 5,
+      "arrivals_in_tick": 5,
+      "assignments": {
+        "W1": [
+          {
+            "task_id": "task_17",
+            "table_id": "T9",
+            "type": "bill",
+            "eta_s": 10.4
+          },
+          {
+            "task_id": "task_15",
+            "table_id": "T6",
+            "type": "deliver_food",
+            "eta_s": 89.4
+          },
+          {
+            "task_id": "task_14",
+            "table_id": "T1",
+            "type": "clear",
+            "eta_s": 119.8
+          }
+        ],
+        "W2": [
+          {
+            "task_id": "task_16",
+            "table_id": "T12",
+            "type": "deliver_food",
+            "eta_s": 49.4
+          },
+          {
+            "task_id": "task_8",
+            "table_id": "T5",
+            "type": "bill",
+            "eta_s": 90.2
+          }
+        ],
+        "W3": [
+          {
+            "task_id": "task_7",
+            "table_id": "T6",
+            "type": "deliver_food",
+            "eta_s": 28.6
+          },
+          {
+            "task_id": "task_1",
+            "table_id": "T11",
+            "type": "deliver_food",
+            "eta_s": 98.0
+          }
+        ],
+        "W4": [
+          {
+            "task_id": "task_18",
+            "table_id": "T12",
+            "type": "deliver_food",
+            "eta_s": 54.6
+          },
+          {
+            "task_id": "task_4",
+            "table_id": "T5",
+            "type": "clear",
+            "eta_s": 95.4
+          },
+          {
+            "task_id": "task_6",
+            "table_id": "T11",
+            "type": "deliver_drink",
+            "eta_s": 149.0
+          }
+        ],
+        "W5": [
+          {
+            "task_id": "task_10",
+            "table_id": "T3",
+            "type": "bill",
+            "eta_s": 10.4
+          },
+          {
+            "task_id": "task_9",
+            "table_id": "T11",
+            "type": "bill",
+            "eta_s": 60.8
+          },
+          {
+            "task_id": "task_19",
+            "table_id": "T7",
+            "type": "bill",
+            "eta_s": 106.0
+          },
+          {
+            "task_id": "task_2",
+            "table_id": "T10",
+            "type": "deliver_drink",
+            "eta_s": 179.8
+          }
+        ]
+      }
+    },
+    {
+      "tick_id": 3,
+      "timestamp": 1700000060.0,
+      "warm_start": true,
+      "elapsed_ms": 12.1,
+      "fitness": 2624.69,
+      "iterations": 10,
+      "evaluations": 330,
+      "metrics": {
+        "completion_s": 150.0,
+        "hot_wait_s": 286.7,
+        "bill_wait_s": 384.2,
+        "walk_s": 325.0,
+        "imbalance": 10.0,
+        "capacity_violations": 0
+      },
+      "active_tasks_count": 10,
+      "completed_in_tick": 5,
+      "arrivals_in_tick": 1,
+      "assignments": {
+        "W1": [
+          {
+            "task_id": "task_15",
+            "table_id": "T6",
+            "type": "deliver_food",
+            "eta_s": 39.0
+          },
+          {
+            "task_id": "task_22",
+            "table_id": "T10",
+            "type": "deliver_drink",
+            "eta_s": 87.6
+          },
+          {
+            "task_id": "task_21",
+            "table_id": "T11",
+            "type": "clear",
+            "eta_s": 107.8
+          }
+        ],
+        "W2": [
+          {
+            "task_id": "task_23",
+            "table_id": "T7",
+            "type": "deliver_food",
+            "eta_s": 59.8
+          },
+          {
+            "task_id": "task_14",
+            "table_id": "T1",
+            "type": "clear",
+            "eta_s": 95.4
+          }
+        ],
+        "W3": [
+          {
+            "task_id": "task_1",
+            "table_id": "T11",
+            "type": "deliver_food",
+            "eta_s": 49.4
+          },
+          {
+            "task_id": "task_4",
+            "table_id": "T5",
+            "type": "clear",
+            "eta_s": 85.0
+          },
+          {
+            "task_id": "task_8",
+            "table_id": "T5",
+            "type": "bill",
+            "eta_s": 110.0
+          }
+        ],
+        "W4": [
+          {
+            "task_id": "task_19",
+            "table_id": "T7",
+            "type": "bill",
+            "eta_s": 10.4
+          },
+          {
+            "task_id": "task_2",
+            "table_id": "T10",
+            "type": "deliver_drink",
+            "eta_s": 84.2
+          },
+          {
+            "task_id": "task_6",
+            "table_id": "T11",
+            "type": "deliver_drink",
+            "eta_s": 127.8
+          }
+        ],
+        "W5": [
+          {
+            "task_id": "task_20",
+            "table_id": "T3",
+            "type": "bill",
+            "eta_s": 0.0
+          },
+          {
+            "task_id": "task_9",
+            "table_id": "T11",
+            "type": "bill",
+            "eta_s": 50.4
+          },
+          {
+            "task_id": "task_24",
+            "table_id": "T10",
+            "type": "deliver_drink",
+            "eta_s": 119.0
+          }
+        ]
+      }
+    },
+    {
+      "tick_id": 4,
+      "timestamp": 1700000090.0,
+      "warm_start": true,
+      "elapsed_ms": 7.7,
+      "fitness": 1100.14,
+      "iterations": 10,
+      "evaluations": 330,
+      "metrics": {
+        "completion_s": 118.2,
+        "hot_wait_s": 54.6,
+        "bill_wait_s": 269.4,
+        "walk_s": 221.0,
+        "imbalance": 15.2,
+        "capacity_violations": 0
+      },
+      "active_tasks_count": 9,
+      "completed_in_tick": 5,
+      "arrivals_in_tick": 4,
+      "assignments": {
+        "W1": [
+          {
+            "task_id": "task_22",
+            "table_id": "T10",
+            "type": "deliver_drink",
+            "eta_s": 28.6
+          },
+          {
+            "task_id": "task_21",
+            "table_id": "T11",
+            "type": "clear",
+            "eta_s": 48.8
+          }
+        ],
+        "W2": [
+          {
+            "task_id": "task_14",
+            "table_id": "T1",
+            "type": "clear",
+            "eta_s": 15.6
+          },
+          {
+            "task_id": "task_6",
+            "table_id": "T11",
+            "type": "deliver_drink",
+            "eta_s": 74.4
+          }
+        ],
+        "W3": [
+          {
+            "task_id": "task_8",
+            "table_id": "T5",
+            "type": "bill",
+            "eta_s": 15.6
+          },
+          {
+            "task_id": "task_4",
+            "table_id": "T5",
+            "type": "clear",
+            "eta_s": 55.6
+          }
+        ],
+        "W4": [
+          {
+            "task_id": "task_25",
+            "table_id": "T11",
+            "type": "deliver_food",
+            "eta_s": 54.6
+          },
+          {
+            "task_id": "task_2",
+            "table_id": "T10",
+            "type": "deliver_drink",
+            "eta_s": 103.2
+          }
+        ],
+        "W5": [
+          {
+            "task_id": "task_9",
+            "table_id": "T11",
+            "type": "bill",
+            "eta_s": 10.4
+          },
+          {
+            "task_id": "task_24",
+            "table_id": "T10",
+            "type": "deliver_drink",
+            "eta_s": 79.0
+          }
+        ]
+      }
+    },
+    {
+      "tick_id": 5,
+      "timestamp": 1700000120.0,
+      "warm_start": true,
+      "elapsed_ms": 8.2,
+      "fitness": 440.39,
+      "iterations": 10,
+      "evaluations": 330,
+      "metrics": {
+        "completion_s": 101.4,
+        "hot_wait_s": 0.0,
+        "bill_wait_s": 36.4,
+        "walk_s": 143.0,
+        "imbalance": 16.66,
+        "capacity_violations": 0
+      },
+      "active_tasks_count": 8,
+      "completed_in_tick": 5,
+      "arrivals_in_tick": 4,
+      "assignments": {
+        "W1": [
+          {
+            "task_id": "task_29",
+            "table_id": "T4",
+            "type": "bill",
+            "eta_s": 20.8
+          },
+          {
+            "task_id": "task_21",
+            "table_id": "T11",
+            "type": "clear",
+            "eta_s": 76.4
+          }
+        ],
+        "W2": [
+          {
+            "task_id": "task_26",
+            "table_id": "T2",
+            "type": "bill",
+            "eta_s": 5.2
+          },
+          {
+            "task_id": "task_4",
+            "table_id": "T5",
+            "type": "clear",
+            "eta_s": 55.6
+          }
+        ],
+        "W3": [
+          {
+            "task_id": "task_27",
+            "table_id": "T5",
+            "type": "bill",
+            "eta_s": 0.0
+          },
+          {
+            "task_id": "task_2",
+            "table_id": "T10",
+            "type": "deliver_drink",
+            "eta_s": 63.4
+          }
+        ],
+        "W4": [
+          {
+            "task_id": "task_24",
+            "table_id": "T10",
+            "type": "deliver_drink",
+            "eta_s": 28.6
+          },
+          {
+            "task_id": "task_6",
+            "table_id": "T11",
+            "type": "deliver_drink",
+            "eta_s": 72.2
+          }
+        ],
+        "W5": [
+          {
+            "task_id": "task_28",
+            "table_id": "T9",
+            "type": "bill",
+            "eta_s": 10.4
+          }
+        ]
+      }
+    },
+    {
+      "tick_id": 6,
+      "timestamp": 1700000150.0,
+      "warm_start": true,
+      "elapsed_ms": 6.9,
+      "fitness": 856.09,
+      "iterations": 10,
+      "evaluations": 330,
+      "metrics": {
+        "completion_s": 84.2,
+        "hot_wait_s": 96.2,
+        "bill_wait_s": 0.0,
+        "walk_s": 197.6,
+        "imbalance": 13.03,
+        "capacity_violations": 0
+      },
+      "active_tasks_count": 5,
+      "completed_in_tick": 5,
+      "arrivals_in_tick": 2,
+      "assignments": {
+        "W1": [
+          {
+            "task_id": "task_21",
+            "table_id": "T11",
+            "type": "clear",
+            "eta_s": 15.6
+          },
+          {
+            "task_id": "task_30",
+            "table_id": "T5",
+            "type": "deliver_drink",
+            "eta_s": 69.2
+          }
+        ],
+        "W2": [
+          {
+            "task_id": "task_31",
+            "table_id": "T1",
+            "type": "deliver_food",
+            "eta_s": 23.4
+          },
+          {
+            "task_id": "task_4",
+            "table_id": "T5",
+            "type": "clear",
+            "eta_s": 48.6
+          }
+        ],
+        "W3": [
+          {
+            "task_id": "task_33",
+            "table_id": "T2",
+            "type": "deliver_food",
+            "eta_s": 28.6
+          }
+        ],
+        "W4": [
+          {
+            "task_id": "task_2",
+            "table_id": "T10",
+            "type": "deliver_drink",
+            "eta_s": 23.4
+          },
+          {
+            "task_id": "task_6",
+            "table_id": "T11",
+            "type": "deliver_drink",
+            "eta_s": 67.0
+          }
+        ],
+        "W5": [
+          {
+            "task_id": "task_32",
+            "table_id": "T10",
+            "type": "deliver_food",
+            "eta_s": 44.2
+          }
+        ]
+      }
+    },
+    {
+      "tick_id": 7,
+      "timestamp": 1700000180.0,
+      "warm_start": true,
+      "elapsed_ms": 7.3,
+      "fitness": 249.55,
+      "iterations": 10,
+      "evaluations": 330,
+      "metrics": {
+        "completion_s": 59.2,
+        "hot_wait_s": 0.0,
+        "bill_wait_s": 10.4,
+        "walk_s": 117.0,
+        "imbalance": 9.52,
+        "capacity_violations": 0
+      },
+      "active_tasks_count": 2,
+      "completed_in_tick": 5,
+      "arrivals_in_tick": 2,
+      "assignments": {
+        "W1": [
+          {
+            "task_id": "task_30",
+            "table_id": "T5",
+            "type": "deliver_drink",
+            "eta_s": 28.6
+          }
+        ],
+        "W2": [
+          {
+            "task_id": "task_4",
+            "table_id": "T5",
+            "type": "clear",
+            "eta_s": 5.2
+          }
+        ],
+        "W3": [
+          {
+            "task_id": "task_34",
+            "table_id": "T10",
+            "type": "bill",
+            "eta_s": 10.4
+          }
+        ],
+        "W4": [
+          {
+            "task_id": "task_6",
+            "table_id": "T11",
+            "type": "deliver_drink",
+            "eta_s": 28.6
+          }
+        ],
+        "W5": [
+          {
+            "task_id": "task_35",
+            "table_id": "T4",
+            "type": "deliver_drink",
+            "eta_s": 44.2
+          }
+        ]
+      }
+    },
+    {
+      "tick_id": 8,
+      "timestamp": 1700000210.0,
+      "warm_start": true,
+      "elapsed_ms": 4.3,
+      "fitness": 465.61,
+      "iterations": 10,
+      "evaluations": 330,
+      "metrics": {
+        "completion_s": 59.0,
+        "hot_wait_s": 39.0,
+        "bill_wait_s": 0.0,
+        "walk_s": 72.8,
+        "imbalance": 26.6,
+        "capacity_violations": 0
+      },
+      "active_tasks_count": 5,
+      "completed_in_tick": 2,
+      "arrivals_in_tick": 5,
+      "assignments": {
+        "W1": [
+          {
+            "task_id": "task_37",
+            "table_id": "T4",
+            "type": "deliver_food",
+            "eta_s": 39.0
+          }
+        ],
+        "W2": [],
+        "W3": [
+          {
+            "task_id": "task_36",
+            "table_id": "T2",
+            "type": "deliver_drink",
+            "eta_s": 33.8
+          }
+        ],
+        "W4": [],
+        "W5": []
+      }
+    },
+    {
+      "tick_id": 9,
+      "timestamp": 1700000240.0,
+      "warm_start": true,
+      "elapsed_ms": 5.6,
+      "fitness": 1079.33,
+      "iterations": 10,
+      "evaluations": 330,
+      "metrics": {
+        "completion_s": 64.2,
+        "hot_wait_s": 150.8,
+        "bill_wait_s": 10.4,
+        "walk_s": 161.2,
+        "imbalance": 6.71,
+        "capacity_violations": 0
+      },
+      "active_tasks_count": 4,
+      "completed_in_tick": 5,
+      "arrivals_in_tick": 4,
+      "assignments": {
+        "W1": [
+          {
+            "task_id": "task_42",
+            "table_id": "T9",
+            "type": "deliver_food",
+            "eta_s": 44.2
+          }
+        ],
+        "W2": [
+          {
+            "task_id": "task_38",
+            "table_id": "T6",
+            "type": "deliver_food",
+            "eta_s": 33.8
+          }
+        ],
+        "W3": [
+          {
+            "task_id": "task_40",
+            "table_id": "T5",
+            "type": "deliver_food",
+            "eta_s": 28.6
+          }
+        ],
+        "W4": [
+          {
+            "task_id": "task_41",
+            "table_id": "T8",
+            "type": "bill",
+            "eta_s": 10.4
+          }
+        ],
+        "W5": [
+          {
+            "task_id": "task_39",
+            "table_id": "T9",
+            "type": "deliver_food",
+            "eta_s": 44.2
+          }
+        ]
+      }
+    },
+    {
+      "tick_id": 10,
+      "timestamp": 1700000270.0,
+      "warm_start": true,
+      "elapsed_ms": 6.5,
+      "fitness": 550.29,
+      "iterations": 10,
+      "evaluations": 330,
+      "metrics": {
+        "completion_s": 64.2,
+        "hot_wait_s": 44.2,
+        "bill_wait_s": 0.0,
+        "walk_s": 135.2,
+        "imbalance": 21.9,
+        "capacity_violations": 0
+      },
+      "active_tasks_count": 3,
+      "completed_in_tick": 4,
+      "arrivals_in_tick": 3,
+      "assignments": {
+        "W1": [
+          {
+            "task_id": "task_43",
+            "table_id": "T6",
+            "type": "deliver_drink",
+            "eta_s": 23.4
+          }
+        ],
+        "W2": [
+          {
+            "task_id": "task_45",
+            "table_id": "T12",
+            "type": "deliver_drink",
+            "eta_s": 39.0
+          }
+        ],
+        "W3": [
+          {
+            "task_id": "task_46",
+            "table_id": "T11",
+            "type": "deliver_food",
+            "eta_s": 44.2
+          }
+        ],
+        "W4": [],
+        "W5": [
+          {
+            "task_id": "task_44",
+            "table_id": "T7",
+            "type": "deliver_drink",
+            "eta_s": 28.6
+          }
+        ]
+      }
+    }
+  ]
+}
