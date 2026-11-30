@@ -5,20 +5,24 @@ from fastapi import Depends, FastAPI, HTTPException, status
 import redis
 from sqlalchemy.orm import Session
 
+from app.blackboard import blackboard
 from app.database import Base, engine, get_db
 from app.models import MenuItem, Order, OrderItem, Ticket
 from app.schemas import (
+    AgentStateUpdate,
     MenuItemCreate,
     MenuItemResponse,
     OrderCreate,
     OrderResponse,
+    TickAdvanceRequest,
     TicketResponse,
     TicketStatusUpdate,
 )
 
 Base.metadata.create_all(bind=engine)
+blackboard.initialize()
 
-app = FastAPI(title="SwarmDining Backend API", version="0.2.0")
+app = FastAPI(title="SwarmDining Backend API", version="0.3.0")
 
 REDIS_HOST = os.getenv("REDIS_HOST", "redis")
 REDIS_PORT = int(os.getenv("REDIS_PORT", "6379"))
@@ -134,6 +138,13 @@ def create_order(order_in: OrderCreate, db: Session = Depends(get_db)):
     db.refresh(db_order)
 
     push_ticket_to_redis(db_ticket, db_order.table_number)
+    blackboard.register_order_ticket(
+        order_id=db_order.id,
+        ticket_code=db_ticket.ticket_code,
+        table_number=db_order.table_number,
+        prep_time_mins=db_order.estimated_prep_mins,
+        total_amount=db_order.total_amount,
+    )
     return db_order
 
 
@@ -170,6 +181,7 @@ def update_ticket_status(
         )
 
     ticket.status = status_update.status
+    table_number = ticket.order.table_number if ticket.order else None
     if ticket.order:
         if status_update.status == "COMPLETED":
             ticket.order.status = "COMPLETED"
@@ -178,4 +190,39 @@ def update_ticket_status(
 
     db.commit()
     db.refresh(ticket)
+
+    blackboard.update_ticket_state(
+        ticket_code=ticket.ticket_code,
+        status=ticket.status,
+        table_number=table_number,
+        assigned_agent=status_update.assigned_agent,
+    )
     return ticket
+
+
+# --- Blackboard & Swarm State Endpoints (SCRUM-10) ---
+@app.get("/blackboard")
+def read_blackboard():
+    blackboard.initialize()
+    return blackboard.get_snapshot()
+
+
+@app.post("/blackboard/tick")
+def step_blackboard_tick(req: TickAdvanceRequest):
+    return blackboard.advance_tick(metrics=req.metrics or None)
+
+
+@app.post("/blackboard/agents")
+def upsert_agent_state(agent: AgentStateUpdate):
+    blackboard.initialize()
+    blackboard.update_agent_state(
+        agent_id=agent.agent_id,
+        state={
+            "role": agent.role,
+            "status": agent.status,
+            "position": agent.position,
+            "target_ticket": agent.target_ticket,
+            "extra": agent.extra,
+        },
+    )
+    return {"status": "ok", "agent_id": agent.agent_id}
