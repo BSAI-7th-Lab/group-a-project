@@ -55,3 +55,14 @@ class Ticket(Base):
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
 
     order = relationship("Order", back_populates="ticket")
+
+
+class EventLog(Base):
+    __tablename__ = "event_logs"
+
+    id = Column(Integer, primary_key=True, index=True)
+    event_type = Column(String, nullable=False, index=True)
+    entity_type = Column(String, nullable=False)
+    entity_id = Column(String, nullable=False)
+    details = Column(String, default="{}")
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
