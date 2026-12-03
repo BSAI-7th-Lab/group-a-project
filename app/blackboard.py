@@ -1,12 +1,13 @@
 from datetime import datetime, timezone
 import json
 import os
+import time
 from typing import Any, Dict, List, Optional
 import redis
 
 
 REDIS_URL = os.getenv("REDIS_URL")
-REDIS_HOST = os.getenv("REDIS_HOST", "redis")
+REDIS_HOST = os.getenv("REDIS_HOST", "127.0.0.1")
 REDIS_PORT = int(os.getenv("REDIS_PORT", "6379"))
 
 
@@ -104,27 +105,32 @@ class RedisBlackboard:
         self.redis_url = redis_url if (host == REDIS_HOST and port == REDIS_PORT) else None
         self._fallback_hashes: Dict[str, Dict[str, str]] = {}
         self._fallback_sets: Dict[str, set] = {}
+        self._unavailable_until: float = 0.0
 
     def _client(self) -> Optional[redis.Redis]:
+        if time.monotonic() < self._unavailable_until:
+            return None
         try:
             if self.redis_url:
                 client = redis.Redis.from_url(
                     self.redis_url,
                     decode_responses=True,
-                    socket_connect_timeout=1,
-                    socket_timeout=1,
+                    socket_connect_timeout=0.2,
+                    socket_timeout=0.2,
                 )
             else:
                 client = redis.Redis(
                     host=self.host,
                     port=self.port,
                     decode_responses=True,
-                    socket_connect_timeout=1,
-                    socket_timeout=1,
+                    socket_connect_timeout=0.2,
+                    socket_timeout=0.2,
                 )
             client.ping()
+            self._unavailable_until = 0.0
             return client
         except Exception:
+            self._unavailable_until = time.monotonic() + 2.0
             return None
 
     def _hset(self, key: str, mapping: Dict[str, Any]) -> None:

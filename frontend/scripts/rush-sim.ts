@@ -1,11 +1,11 @@
 /**
  * Week 4 dry-run: scripted rush-hour against a RUNNING backend.
  *   npm run dev            (terminal 1)
- *   npm run sim:rush       (terminal 2)   optional: BASE=http://host:3000 ROUNDS=12
+ *   npm run sim:rush       (terminal 2)   optional: BASE=http://host:8000 ROUNDS=12
  * Fires orders from many tables, bills, delays and completions the way real
  * users would, then asserts the frontend-facing contract + the <50 ms PSO target.
  */
-const BASE = process.env.BASE ?? 'http://localhost:3000';
+const BASE = process.env.BASE ?? 'http://localhost:8000';
 const ROUNDS = Number(process.env.ROUNDS ?? 10);
 
 let failures = 0;

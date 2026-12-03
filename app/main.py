@@ -3,6 +3,7 @@ import os
 import time
 from typing import Any, Dict, List, Optional
 from fastapi import Body, Depends, FastAPI, HTTPException, Query, Request, WebSocket, WebSocketDisconnect, status
+from fastapi.middleware.cors import CORSMiddleware
 import redis
 from sqlalchemy import text
 from sqlalchemy.orm import Session
@@ -26,15 +27,24 @@ from app.schemas import (
     TicketResponse,
     TicketStatusUpdate,
 )
+from app.swarm_bridge import swarm_router
 from app.tasks import dispatch_ticket_task, enqueue_task, notify_ticket_status_task
 from app.ws import manager
 
 Base.metadata.create_all(bind=engine)
 blackboard.initialize()
 
-app = FastAPI(title="SwarmDining Backend API", version="0.7.0")
+app = FastAPI(title="SwarmDining Backend API", version="1.0.0")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+app.include_router(swarm_router)
 
-REDIS_HOST = os.getenv("REDIS_HOST", "redis")
+REDIS_HOST = os.getenv("REDIS_HOST", "127.0.0.1")
 REDIS_PORT = int(os.getenv("REDIS_PORT", "6379"))
 KITCHEN_QUEUE_KEY = "swarmdining:kitchen_tickets"
 KDS_EVENTS_KEY = "swarmdining:kds_events"
@@ -48,23 +58,26 @@ KDS_NEXT_STATUS = {
 
 def get_redis_client():
     redis_url = os.getenv("REDIS_URL")
-    if redis_url and REDIS_HOST == "redis" and REDIS_PORT == 6379:
+    if redis_url and REDIS_HOST in ("127.0.0.1", "redis") and REDIS_PORT == 6379:
         return redis.Redis.from_url(
             redis_url,
             decode_responses=True,
-            socket_connect_timeout=1,
-            socket_timeout=1,
+            socket_connect_timeout=0.2,
+            socket_timeout=0.2,
         )
     return redis.Redis(
         host=REDIS_HOST,
         port=REDIS_PORT,
         decode_responses=True,
-        socket_connect_timeout=1,
-        socket_timeout=1,
+        socket_connect_timeout=0.2,
+        socket_timeout=0.2,
     )
 
 
 def push_ticket_to_redis(ticket: Ticket, table_number: int) -> None:
+    client = blackboard._client()
+    if client is None:
+        return
     payload = json.dumps({
         "ticket_id": ticket.id,
         "ticket_code": ticket.ticket_code,
@@ -73,7 +86,6 @@ def push_ticket_to_redis(ticket: Ticket, table_number: int) -> None:
         "status": ticket.status,
     })
     try:
-        client = get_redis_client()
         client.rpush(KITCHEN_QUEUE_KEY, payload)
     except Exception:
         # Keep DB ticket creation working even if Redis is unreachable
@@ -81,8 +93,10 @@ def push_ticket_to_redis(ticket: Ticket, table_number: int) -> None:
 
 
 def push_kds_event_to_redis(event_payload: Dict[str, Any]) -> None:
+    client = blackboard._client()
+    if client is None:
+        return
     try:
-        client = get_redis_client()
         client.rpush(KDS_EVENTS_KEY, json.dumps(event_payload))
     except Exception:
         pass
@@ -144,13 +158,7 @@ def read_root():
 
 @app.get("/health")
 def health_check(db: Session = Depends(get_db)):
-    redis_status = "disconnected"
-    try:
-        client = get_redis_client()
-        if client.ping():
-            redis_status = "connected"
-    except Exception:
-        redis_status = "disconnected"
+    redis_status = "connected" if blackboard._client() is not None else "disconnected"
 
     db_status = "connected"
     try:
@@ -411,10 +419,12 @@ def get_kds_queue(
         )
 
     redis_queue_depth = 0
-    try:
-        redis_queue_depth = int(get_redis_client().llen(KITCHEN_QUEUE_KEY))
-    except Exception:
-        redis_queue_depth = 0
+    bb_client = blackboard._client()
+    if bb_client is not None:
+        try:
+            redis_queue_depth = int(bb_client.llen(KITCHEN_QUEUE_KEY))
+        except Exception:
+            redis_queue_depth = 0
 
     return {
         "queue": queue_items,

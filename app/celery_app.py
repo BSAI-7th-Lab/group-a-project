@@ -2,7 +2,7 @@ import os
 from celery import Celery
 
 
-REDIS_HOST = os.getenv("REDIS_HOST", "redis")
+REDIS_HOST = os.getenv("REDIS_HOST", "127.0.0.1")
 REDIS_PORT = os.getenv("REDIS_PORT", "6379")
 DEFAULT_REDIS_URL = f"redis://{REDIS_HOST}:{REDIS_PORT}/0"
 
@@ -26,15 +26,22 @@ celery_app.conf.update(
     task_always_eager=os.getenv("CELERY_TASK_ALWAYS_EAGER", "false").lower() == "true",
     task_eager_propagates=True,
     task_publish_retry=False,
+    task_publish_retry_policy={
+        "max_retries": 1,
+        "interval_start": 0,
+        "interval_step": 0,
+        "interval_max": 0,
+    },
     broker_connection_retry_on_startup=False,
     broker_transport_options={
-        "max_retries": 0,
-        "socket_connect_timeout": 1,
-        "socket_timeout": 1,
+        "max_retries": 1,
+        "socket_connect_timeout": 0.2,
+        "socket_timeout": 0.2,
     },
     result_backend_transport_options={
-        "socket_connect_timeout": 1,
-        "socket_timeout": 1,
+        "max_retries": 1,
+        "socket_connect_timeout": 0.2,
+        "socket_timeout": 0.2,
     },
     beat_schedule={
         "sync-blackboard-periodic": {

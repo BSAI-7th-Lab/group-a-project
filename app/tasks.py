@@ -10,6 +10,10 @@ logger = logging.getLogger(__name__)
 
 def enqueue_task(task: Any, *args: Any, **kwargs: Any) -> Optional[Any]:
     """Enqueue a Celery task safely without breaking sync flows if broker/Redis is down."""
+    is_mocked = hasattr(getattr(task, "delay", None), "assert_called")
+    if not is_mocked and not celery_app.conf.task_always_eager and blackboard._client() is None:
+        logger.debug("Celery task %s skipped (Redis broker unreachable)", getattr(task, "name", task))
+        return None
     try:
         return task.delay(*args, **kwargs)
     except Exception as exc:

@@ -11,8 +11,6 @@
     "lint": "tsc --noEmit",
     "test": "vitest run",
     "sim:rush": "tsx scripts/rush-sim.ts",
-    "dev:customer": "corepack pnpm --filter customer dev",
-    "build:customer": "corepack pnpm --filter customer build",
     "format": "prettier --write ."
   },
   "dependencies": {

@@ -80,6 +80,7 @@ class DispatchEngine:
             "unassigned": [] if problem.m else [t.id for t in problem.tasks],
             "metrics": plan.metrics,
             "fitness": round(plan.fitness, 2),
+            "history": [round(float(h), 2) for h in res.history],
             "iterations": cfg.iters,
             "evaluations": res.evaluations,
             "elapsed_ms": round((time.perf_counter() - t0) * 1000, 1),
