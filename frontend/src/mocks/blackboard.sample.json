@@ -1,0 +1,676 @@
+{
+ "tables": [
+  {
+   "id": "table-1",
+   "kind": "table",
+   "tableId": 1,
+   "label": "T1",
+   "x": 150,
+   "y": 250,
+   "seats": 2,
+   "status": "waiting_food",
+   "pheromoneScore": 0.87,
+   "partySize": 4,
+   "seatedAt": 1796052741890,
+   "predictedFreeAt": 1796055381890
+  },
+  {
+   "id": "table-2",
+   "kind": "table",
+   "tableId": 2,
+   "label": "T2",
+   "x": 340,
+   "y": 250,
+   "seats": 4,
+   "status": "dining",
+   "partySize": 3,
+   "seatedAt": 1796051416646,
+   "predictedFreeAt": 1796054176646,
+   "pheromoneScore": 0.78
+  },
+  {
+   "id": "table-3",
+   "kind": "table",
+   "tableId": 3,
+   "label": "T3",
+   "x": 560,
+   "y": 250,
+   "seats": 4,
+   "status": "waiting_food",
+   "partySize": 4,
+   "seatedAt": 1796051776646,
+   "predictedFreeAt": 1796054836646,
+   "pheromoneScore": 0.81
+  },
+  {
+   "id": "table-4",
+   "kind": "table",
+   "tableId": 4,
+   "label": "T4",
+   "x": 780,
+   "y": 250,
+   "seats": 4,
+   "status": "waiting_food",
+   "partySize": 2,
+   "seatedAt": 1796051596646,
+   "predictedFreeAt": 1796054416646,
+   "pheromoneScore": 0.91
+  },
+  {
+   "id": "table-5",
+   "kind": "table",
+   "tableId": 5,
+   "label": "T5",
+   "x": 150,
+   "y": 410,
+   "seats": 6,
+   "status": "free",
+   "pheromoneScore": 0.88
+  },
+  {
+   "id": "table-6",
+   "kind": "table",
+   "tableId": 6,
+   "label": "T6",
+   "x": 360,
+   "y": 410,
+   "seats": 4,
+   "status": "waiting_food",
+   "partySize": 4,
+   "seatedAt": 1796052016646,
+   "predictedFreeAt": 1796055016646,
+   "pheromoneScore": 0.76
+  },
+  {
+   "id": "table-7",
+   "kind": "table",
+   "tableId": 7,
+   "label": "T7",
+   "x": 610,
+   "y": 410,
+   "seats": 2,
+   "status": "bill_requested",
+   "partySize": 2,
+   "seatedAt": 1796049856646,
+   "predictedFreeAt": 1796052976646,
+   "pheromoneScore": 0.86
+  },
+  {
+   "id": "table-8",
+   "kind": "table",
+   "tableId": 8,
+   "label": "T8",
+   "x": 840,
+   "y": 410,
+   "seats": 6,
+   "status": "free",
+   "pheromoneScore": 0.93
+  }
+ ],
+ "stations": [
+  {
+   "id": "station-kitchen",
+   "kind": "kitchen",
+   "label": "Kitchen Pass",
+   "x": 180,
+   "y": 95
+  },
+  {
+   "id": "station-bar",
+   "kind": "bar",
+   "label": "Bar & Drinks",
+   "x": 810,
+   "y": 95
+  },
+  {
+   "id": "station-entrance",
+   "kind": "entrance",
+   "label": "Host Entrance",
+   "x": 500,
+   "y": 540
+  }
+ ],
+ "obstacles": [],
+ "waiters": [
+  {
+   "id": "w1",
+   "name": "Maya Chen",
+   "code": "W1",
+   "currentNodeId": "table-2",
+   "x": 340,
+   "y": 250,
+   "capacity": 4,
+   "totalWalkMeters": 420,
+   "completedCount": 14
+  },
+  {
+   "id": "w2",
+   "name": "Liam Carter",
+   "code": "W2",
+   "currentNodeId": "station-kitchen",
+   "x": 180,
+   "y": 95,
+   "capacity": 4,
+   "totalWalkMeters": 385,
+   "completedCount": 16
+  },
+  {
+   "id": "w3",
+   "name": "Priya Nair",
+   "code": "W3",
+   "currentNodeId": "station-bar",
+   "x": 810,
+   "y": 95,
+   "capacity": 4,
+   "totalWalkMeters": 405,
+   "completedCount": 15
+  },
+  {
+   "id": "w4",
+   "name": "Mateo Silva",
+   "code": "W4",
+   "currentNodeId": "table-6",
+   "x": 360,
+   "y": 410,
+   "capacity": 4,
+   "totalWalkMeters": 390,
+   "completedCount": 13
+  }
+ ],
+ "tickets": [
+  {
+   "id": "TK-847",
+   "tableId": 1,
+   "items": [
+    {
+     "id": "item-1796052741890-3r6m",
+     "ticketId": "TK-847",
+     "tableId": 1,
+     "menuItemId": "main-ribeye",
+     "name": "Dry-Aged Ribeye Steak",
+     "station": "grill",
+     "quantity": 1,
+     "notes": "Medium",
+     "prepMinutes": 18,
+     "status": "cooking",
+     "createdAt": 1796052741890,
+     "startedAt": 1796052741890,
+     "delayMinutes": 0,
+     "scheduledStartOffsetMin": 0,
+     "batchedWithTicketIds": [],
+     "unitPrice": 38
+    },
+    {
+     "id": "item-1796052741890-8yio",
+     "ticketId": "TK-847",
+     "tableId": 1,
+     "menuItemId": "oven-margherita",
+     "name": "Wood-Fired Burrata Flatbread",
+     "station": "oven",
+     "quantity": 1,
+     "notes": "Extra basil",
+     "prepMinutes": 8,
+     "status": "cooking",
+     "createdAt": 1796052741890,
+     "startedAt": 1796052741890,
+     "delayMinutes": 0,
+     "scheduledStartOffsetMin": 0,
+     "batchedWithTicketIds": [
+      "TK-103",
+      "TK-106"
+     ],
+     "unitPrice": 19
+    },
+    {
+     "id": "item-1796052741890-yvt2",
+     "ticketId": "TK-847",
+     "tableId": 1,
+     "menuItemId": "side-fries",
+     "name": "Truffle Shoestring Fries",
+     "station": "fryer",
+     "quantity": 1,
+     "notes": "",
+     "prepMinutes": 4,
+     "status": "cooking",
+     "createdAt": 1796052741890,
+     "startedAt": 1796052741890,
+     "delayMinutes": 0,
+     "scheduledStartOffsetMin": 0,
+     "batchedWithTicketIds": [
+      "TK-104"
+     ],
+     "unitPrice": 9.5
+    },
+    {
+     "id": "item-1796052741890-j65s",
+     "ticketId": "TK-847",
+     "tableId": 1,
+     "menuItemId": "drink-yuzu",
+     "name": "Sparkling Yuzu Collins",
+     "station": "bar",
+     "quantity": 2,
+     "notes": "",
+     "prepMinutes": 2,
+     "status": "cooking",
+     "createdAt": 1796052741890,
+     "startedAt": 1796052741890,
+     "delayMinutes": 0,
+     "scheduledStartOffsetMin": 0,
+     "batchedWithTicketIds": [],
+     "unitPrice": 8.5
+    }
+   ],
+   "createdAt": 1796052741890,
+   "paid": false,
+   "billRequested": false
+  },
+  {
+   "id": "TK-104",
+   "tableId": 4,
+   "createdAt": 1796051896646,
+   "paid": false,
+   "billRequested": false,
+   "items": [
+    {
+     "id": "item-t4-ribeye",
+     "ticketId": "TK-104",
+     "tableId": 4,
+     "menuItemId": "main-ribeye",
+     "name": "Dry-Aged Ribeye Steak",
+     "station": "grill",
+     "quantity": 1,
+     "notes": "Medium rare",
+     "prepMinutes": 18,
+     "status": "plated",
+     "createdAt": 1796051896646,
+     "startedAt": 1796051956646,
+     "platedAt": 1796052661646,
+     "delayMinutes": 0,
+     "scheduledStartOffsetMin": 0,
+     "batchedWithTicketIds": [],
+     "unitPrice": 38
+    },
+    {
+     "id": "item-t4-fries",
+     "ticketId": "TK-104",
+     "tableId": 4,
+     "menuItemId": "side-fries",
+     "name": "Truffle Shoestring Fries",
+     "station": "fryer",
+     "quantity": 1,
+     "notes": "Extra parmigiano",
+     "prepMinutes": 4,
+     "status": "cooking",
+     "createdAt": 1796052436646,
+     "startedAt": 1796052616646,
+     "delayMinutes": 0,
+     "scheduledStartOffsetMin": 0,
+     "batchedWithTicketIds": [
+      "TK-847"
+     ],
+     "unitPrice": 9.5
+    }
+   ]
+  },
+  {
+   "id": "TK-103",
+   "tableId": 3,
+   "createdAt": 1796052136646,
+   "paid": false,
+   "billRequested": false,
+   "items": [
+    {
+     "id": "item-t3-flatbread",
+     "ticketId": "TK-103",
+     "tableId": 3,
+     "menuItemId": "oven-margherita",
+     "name": "Wood-Fired Burrata Flatbread",
+     "station": "oven",
+     "quantity": 2,
+     "notes": "Well blistered crust",
+     "prepMinutes": 8,
+     "status": "cooking",
+     "createdAt": 1796052136646,
+     "startedAt": 1796052496646,
+     "delayMinutes": 0,
+     "scheduledStartOffsetMin": 0,
+     "batchedWithTicketIds": [
+      "TK-847",
+      "TK-106"
+     ],
+     "unitPrice": 19
+    },
+    {
+     "id": "item-t3-calamari",
+     "ticketId": "TK-103",
+     "tableId": 3,
+     "menuItemId": "starter-calamari",
+     "name": "Crispy Calamari & Lemon Aioli",
+     "station": "fryer",
+     "quantity": 1,
+     "notes": "",
+     "prepMinutes": 5,
+     "status": "queued",
+     "createdAt": 1796052256646,
+     "delayMinutes": 0,
+     "scheduledStartOffsetMin": 2,
+     "batchedWithTicketIds": [],
+     "unitPrice": 15
+    }
+   ]
+  },
+  {
+   "id": "TK-106",
+   "tableId": 6,
+   "createdAt": 1796052316646,
+   "paid": false,
+   "billRequested": false,
+   "items": [
+    {
+     "id": "item-t6-flatbread",
+     "ticketId": "TK-106",
+     "tableId": 6,
+     "menuItemId": "oven-margherita",
+     "name": "Wood-Fired Burrata Flatbread",
+     "station": "oven",
+     "quantity": 1,
+     "notes": "No oregano",
+     "prepMinutes": 8,
+     "status": "queued",
+     "createdAt": 1796052316646,
+     "delayMinutes": 0,
+     "scheduledStartOffsetMin": 12,
+     "batchedWithTicketIds": [
+      "TK-847",
+      "TK-103"
+     ],
+     "unitPrice": 19
+    },
+    {
+     "id": "item-t6-salmon",
+     "ticketId": "TK-106",
+     "tableId": 6,
+     "menuItemId": "main-salmon",
+     "name": "Cedar-Seared Atlantic Salmon",
+     "station": "grill",
+     "quantity": 2,
+     "notes": "Sauce on side",
+     "prepMinutes": 12,
+     "status": "cooking",
+     "createdAt": 1796052316646,
+     "startedAt": 1796052556646,
+     "delayMinutes": 0,
+     "scheduledStartOffsetMin": 0,
+     "batchedWithTicketIds": [],
+     "unitPrice": 29
+    }
+   ]
+  },
+  {
+   "id": "TK-102",
+   "tableId": 2,
+   "createdAt": 1796051656646,
+   "paid": false,
+   "billRequested": false,
+   "items": [
+    {
+     "id": "item-t2-yuzu",
+     "ticketId": "TK-102",
+     "tableId": 2,
+     "menuItemId": "drink-yuzu",
+     "name": "Sparkling Yuzu Collins",
+     "station": "bar",
+     "quantity": 2,
+     "notes": "Light ice",
+     "prepMinutes": 2,
+     "status": "plated",
+     "createdAt": 1796052556646,
+     "startedAt": 1796052616646,
+     "platedAt": 1796052696646,
+     "delayMinutes": 0,
+     "scheduledStartOffsetMin": 0,
+     "batchedWithTicketIds": [],
+     "unitPrice": 8.5
+    }
+   ]
+  },
+  {
+   "id": "TK-107",
+   "tableId": 7,
+   "createdAt": 1796049976646,
+   "paid": false,
+   "billRequested": true,
+   "billRequestedAt": 1796052641646,
+   "items": [
+    {
+     "id": "item-t7-ragu",
+     "ticketId": "TK-107",
+     "tableId": 7,
+     "menuItemId": "main-ragu",
+     "name": "Slow-Braised Lamb Tagliatelle",
+     "station": "burners",
+     "quantity": 2,
+     "notes": "",
+     "prepMinutes": 10,
+     "status": "delivered",
+     "createdAt": 1796050036646,
+     "deliveredAt": 1796051236646,
+     "delayMinutes": 0,
+     "scheduledStartOffsetMin": 0,
+     "batchedWithTicketIds": [],
+     "unitPrice": 26.5
+    }
+   ]
+  }
+ ],
+ "tasks": [
+  {
+   "id": "task-hot-t4-ribeye",
+   "kind": "hot_delivery",
+   "tableId": 4,
+   "targetNodeId": "table-4",
+   "pickupNodeId": "station-kitchen",
+   "title": "T4 Dry-Aged Ribeye Steak (HOT)",
+   "urgency": "hot",
+   "createdAt": 1796052661646,
+   "readyAt": 1796052661646,
+   "assignedWaiterId": "w2",
+   "sequenceIndex": 0,
+   "estimatedWalkSeconds": 30,
+   "delayedCount": 0,
+   "orderItemId": "item-t4-ribeye"
+  },
+  {
+   "id": "task-drink-t2-yuzu",
+   "kind": "drink_delivery",
+   "tableId": 2,
+   "targetNodeId": "table-2",
+   "pickupNodeId": "station-bar",
+   "title": "T2 Sparkling Yuzu Collins \u00d72",
+   "urgency": "normal",
+   "createdAt": 1796052696646,
+   "readyAt": 1796052696646,
+   "assignedWaiterId": "w3",
+   "sequenceIndex": 0,
+   "estimatedWalkSeconds": 26,
+   "delayedCount": 0,
+   "orderItemId": "item-t2-yuzu"
+  },
+  {
+   "id": "task-bill-t7",
+   "kind": "bill_collection",
+   "tableId": 7,
+   "targetNodeId": "table-7",
+   "pickupNodeId": "table-7",
+   "title": "T7 Bill Request & Payment",
+   "urgency": "bill",
+   "createdAt": 1796052641646,
+   "readyAt": 1796052641646,
+   "assignedWaiterId": "w4",
+   "sequenceIndex": 0,
+   "estimatedWalkSeconds": 19,
+   "delayedCount": 0
+  },
+  {
+   "id": "task-check-t3",
+   "kind": "table_check",
+   "tableId": 3,
+   "targetNodeId": "table-3",
+   "pickupNodeId": "table-3",
+   "title": "T3 Water Refill & Check-in",
+   "urgency": "normal",
+   "createdAt": 1796052626646,
+   "readyAt": 1796052626646,
+   "assignedWaiterId": "w1",
+   "sequenceIndex": 0,
+   "estimatedWalkSeconds": 18,
+   "delayedCount": 0
+  }
+ ],
+ "routes": [
+  {
+   "waiterId": "w1",
+   "taskIds": [
+    "task-check-t3"
+   ],
+   "nodeSequence": [
+    "table-2",
+    "table-3"
+   ],
+   "totalSeconds": 18,
+   "walkMeters": 4
+  },
+  {
+   "waiterId": "w2",
+   "taskIds": [
+    "task-hot-t4-ribeye"
+   ],
+   "nodeSequence": [
+    "station-kitchen",
+    "table-4"
+   ],
+   "totalSeconds": 30,
+   "walkMeters": 15
+  },
+  {
+   "waiterId": "w3",
+   "taskIds": [
+    "task-drink-t2-yuzu"
+   ],
+   "nodeSequence": [
+    "station-bar",
+    "table-2"
+   ],
+   "totalSeconds": 26,
+   "walkMeters": 13
+  },
+  {
+   "waiterId": "w4",
+   "taskIds": [
+    "task-bill-t7"
+   ],
+   "nodeSequence": [
+    "table-6",
+    "table-7"
+   ],
+   "totalSeconds": 19,
+   "walkMeters": 5
+  }
+ ],
+ "stationSlots": [
+  {
+   "station": "grill",
+   "capacity": 1,
+   "activeCount": 2,
+   "queuedCount": 0,
+   "nextFreeMinutes": 27
+  },
+  {
+   "station": "fryer",
+   "capacity": 2,
+   "activeCount": 2,
+   "queuedCount": 1,
+   "nextFreeMinutes": 4
+  },
+  {
+   "station": "oven",
+   "capacity": 1,
+   "activeCount": 2,
+   "queuedCount": 1,
+   "nextFreeMinutes": 20
+  },
+  {
+   "station": "burners",
+   "capacity": 4,
+   "activeCount": 0,
+   "queuedCount": 0,
+   "nextFreeMinutes": 0
+  },
+  {
+   "station": "bar",
+   "capacity": 2,
+   "activeCount": 1,
+   "queuedCount": 0,
+   "nextFreeMinutes": 0
+  }
+ ],
+ "metrics": {
+  "tickNumber": 3,
+  "lastTickAt": 1796052741890,
+  "nextTickAt": 1796052771890,
+  "psoSolveMs": 25,
+  "psoIterationsUsed": 5,
+  "psoMaxIterations": 20,
+  "inertiaOmega": 0.63,
+  "fitnessScore": 916.7,
+  "hotFoodWaitAvgMin": 1.8,
+  "hotFoodWaitBaselineMin": 2.9,
+  "ticketCompletionAvgMin": 14.2,
+  "ticketCompletionBaselineMin": 18.6,
+  "waiterWalkAvgMeters": 398,
+  "waiterWalkBaselineMeters": 505,
+  "coversPerHour": 24.5,
+  "hysteresisRetainedPct": 100,
+  "earlyStopped": true,
+  "particleConvergenceHistory": [
+   916.7,
+   916.7,
+   916.7,
+   916.7,
+   916.7,
+   916.7
+  ],
+  "agentInsights": [
+   "Kitchen PSO actively batching 5 dish entries across tables to protect station throughput.",
+   "Hot priority: Liam Carter dispatched to T4 Dry-Aged Ribeye Steak (HOT) (5.0\u00d7 heat penalty protection).",
+   "Meta-Critic converged in 5/20 iterations (\u03c9=0.63, 100% hysteresis stability)."
+  ],
+  "reportSummary": "Tick #3 (new_order): 4 active floor tasks optimized across 4 waiters in 25 ms. Hot-food wait averages 1.8 min vs 2.9 min FIFO baseline."
+ },
+ "recentEvents": [
+  {
+   "id": "evt-1796052741890-ljqg",
+   "timestamp": 1796052741890,
+   "actor": "Table 1 QR",
+   "message": "Submitted 4 item(s) (TK-847)."
+  },
+  {
+   "id": "evt-1796052741890-v04r",
+   "timestamp": 1796052741890,
+   "actor": "Seating ACO",
+   "message": "Seated party of 4 at T1 (est. 44m dwell)."
+  },
+  {
+   "id": "evt-init-1",
+   "timestamp": 1796052661646,
+   "actor": "Kitchen KDS",
+   "message": "Plated Dry-Aged Ribeye Steak for Table 4 \u2014 HOT delivery task dispatched."
+  },
+  {
+   "id": "evt-init-2",
+   "timestamp": 1796052641646,
+   "actor": "Table 7 QR",
+   "message": "Guest requested bill via QR session."
+  }
+ ]
+}
