@@ -1,4 +1,5 @@
 import React, {useEffect, useRef, useState} from 'react';
+import {FEATURES} from '../config.ts';
 import type {FloorNode, FloorObstacle, RestaurantBlackboard} from '../types/swarm.ts';
 import {computeWalkCost} from '../utils/walkMath.ts';
 
@@ -121,8 +122,11 @@ export const FloorplanCanvas: React.FC<FloorplanCanvasProps> = ({
       // Hover tooltip inspection
       const hoveredTable = localTables.find((t) => Math.hypot(pt.x - t.x, pt.y - t.y) <= 34);
       if (hoveredTable) {
+        const statusLabel = (hoveredTable.status ?? 'free').replace('_', ' ');
         setHoveredInfo(
-          `${hoveredTable.label} · ${hoveredTable.seats} seats · ${(hoveredTable.status ?? 'free').replace('_', ' ')} · ACO pheromone ${(hoveredTable.pheromoneScore ?? 0.8).toFixed(2)}`,
+          FEATURES.enableAcoSeating
+            ? `${hoveredTable.label} · ${hoveredTable.seats} seats · ${statusLabel} · ACO pheromone ${(hoveredTable.pheromoneScore ?? 0.8).toFixed(2)}`
+            : `${hoveredTable.label} · Status: ${statusLabel}`,
         );
         return;
       }
@@ -384,11 +388,16 @@ export const FloorplanCanvas: React.FC<FloorplanCanvasProps> = ({
 
         ctx.fillStyle = '#475569';
         ctx.font = '500 10px "JetBrains Mono", monospace';
-        ctx.fillText(
-          hasHot ? 'HOT' : hasBill ? 'BILL' : `${tbl.seats}p`,
-          tbl.x,
-          tbl.y + 13,
-        );
+        const subLabel = hasHot
+          ? 'HOT'
+          : hasBill
+            ? 'BILL'
+            : FEATURES.enableAcoSeating
+              ? `${tbl.seats}p`
+              : tbl.status && tbl.status !== 'free'
+                ? 'BUSY'
+                : 'FREE';
+        ctx.fillText(subLabel, tbl.x, tbl.y + 13);
         ctx.restore();
       }
 

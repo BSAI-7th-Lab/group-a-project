@@ -125,3 +125,46 @@ def test_full_frontend_swarm_loop_and_websocket():
             _ = ws.receive_json()
             tbl = next(t for t in seated["tables"] if t["tableId"] == chosen_table)
             assert tbl["status"] == "ordering"
+
+
+def test_table_count_configuration_and_ticket_ready_dispatch():
+    client.post("/api/demo/rush")
+
+    # Reject invalid table counts
+    assert client.post("/api/tables/configure", json={"count": 0}).status_code == 400
+    assert client.post("/api/tables/configure", json={"count": 99}).status_code == 400
+
+    # Expand floor to 12 tables
+    expanded = client.post("/api/tables/configure", json={"count": 12})
+    assert expanded.status_code == 200
+    assert len(expanded.json()["tables"]) == 12
+
+    # Place a multi-item order at newly created Table 12
+    order_res = client.post(
+        "/api/orders",
+        json={
+            "tableId": 12,
+            "items": [
+                {"menuItemId": "main-salmon", "quantity": 1},
+                {"menuItemId": "drink-yuzu", "quantity": 2},
+            ],
+        },
+    )
+    assert order_res.status_code == 200
+    ticket_id = order_res.json()["ticket"]["id"]
+
+    # Mark entire ticket Ready from simplified Kitchen view -> dispatches waiter tasks
+    ready_res = client.post(f"/api/kds/tickets/{ticket_id}/ready")
+    assert ready_res.status_code == 200
+    ready_state = ready_res.json()
+    t12_tasks = [t for t in ready_state["tasks"] if t["tableId"] == 12]
+    assert len(t12_tasks) == 2
+    assert all(t["assignedWaiterId"] is not None for t in t12_tasks)
+
+    # Shrink floor to 6 tables -> cleans up Table 12 tasks cleanly
+    shrunk = client.post("/api/tables/configure", json={"count": 6})
+    assert shrunk.status_code == 200
+    shrunk_state = shrunk.json()
+    assert len(shrunk_state["tables"]) == 6
+    assert all(t["tableId"] <= 6 for t in shrunk_state["tasks"])
+

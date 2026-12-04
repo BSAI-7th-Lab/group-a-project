@@ -1,10 +1,10 @@
 # SwarmDining — Frontend PWA (`frontend/`)
 
-Unified **React 19 + Vite 8 + Tailwind CSS 4 + TypeScript** Progressive Web App with four role views:
-- **Customer QR (`/?role=customer&table=4`)**: Table-bound menu, cart persistence, kitchen notes, live item tracking, bill request & payment.
-- **Waiter (`/?role=waiter`)**: PSO route sequence callout, haptic task alerts, one-tap `Done` / `Delayed` actions, and inferred location updates.
-- **Kitchen KDS (`/?role=kds`)**: Station capacity strip, cross-table batching indicators, 15-minute pace bar, and one-tap `Plated` / `+10m Delay`.
-- **Owner Floor (`/?role=owner`)**: Interactive floorplan editor, live swarm dispatch canvas, dynamic aisle obstacle drops, and ACO + dwell-time seating sidebar.
+Unified **React 19 + Vite 8 + Tailwind CSS 4 + TypeScript** Progressive Web App focused on the Core MVP flow:
+- **Customer QR (`/?table=4`)**: Clean, guest-only table menu, cart persistence, notes, live item tracking, bill request & payment (no staff or admin tabs exposed to guests).
+- **Kitchen (`/?role=kds`)**: Lightweight order ticket queue showing table numbers, ordered items/notes, and one-tap item or ticket `Ready` triggers that immediately dispatch waiters.
+- **Waiter (`/?role=waiter`)**: PSO route sequence callout, haptic alerts, one-tap `Done` / `Delayed` actions, and inferred location updates.
+- **Owner Admin (`/?role=owner`, PIN-gated — default PIN `1234`, override via `VITE_ADMIN_PIN`)**: Total table count setup (`1–40` tables), per-table & printable QR code generator, interactive floorplan editor, and live PSO swarm canvas.
 
 ## Quick Start
 

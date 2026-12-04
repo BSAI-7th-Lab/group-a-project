@@ -21,6 +21,7 @@ const cartKey = (tableId: number) => `swarmdining_cart_t${tableId}`;
 interface CustomerViewProps {
   state: RestaurantBlackboard;
   tableId: number;
+  isAdminPreview?: boolean;
   onChangeTable: (tableId: number) => void;
   onOpenQRModal: () => void;
   onMutate: (url: string, method?: 'POST' | 'PUT', body?: unknown) => Promise<unknown>;
@@ -35,6 +36,7 @@ interface CartEntry {
 export const CustomerView: React.FC<CustomerViewProps> = ({
   state,
   tableId,
+  isAdminPreview = false,
   onChangeTable,
   onOpenQRModal,
   onMutate,
@@ -223,8 +225,6 @@ export const CustomerView: React.FC<CustomerViewProps> = ({
             Table {tableId} Menu &amp; Ordering
           </h1>
           <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-600">
-            <span>{currentTable?.seats ?? 4} seats</span>
-            <span aria-hidden="true">·</span>
             <span className="capitalize">
               {(currentTable?.status ?? 'free').replace('_', ' ')}
             </span>
@@ -239,31 +239,33 @@ export const CustomerView: React.FC<CustomerViewProps> = ({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <label htmlFor="customer-table-select" className="text-xs font-medium text-slate-600">
-            Switch Table
-          </label>
-          <select
-            id="customer-table-select"
-            value={tableId}
-            onChange={(e) => onChangeTable(Number(e.target.value))}
-            className="min-h-[44px] rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-900 focus:border-slate-900 focus:outline-none"
-          >
-            {state.tables.map((t) => (
-              <option key={t.id} value={t.tableId}>
-                Table {t.tableId} ({t.seats} seats)
-              </option>
-            ))}
-          </select>
-          <button
-            type="button"
-            onClick={onOpenQRModal}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-800 hover:bg-slate-50 whitespace-nowrap"
-          >
-            <QrCode className="h-4 w-4" aria-hidden="true" />
-            Table QR
-          </button>
-        </div>
+        {isAdminPreview && (
+          <div className="flex flex-wrap items-center gap-2.5">
+            <label htmlFor="customer-table-select" className="text-xs font-medium text-slate-600">
+              Preview Table
+            </label>
+            <select
+              id="customer-table-select"
+              value={tableId}
+              onChange={(e) => onChangeTable(Number(e.target.value))}
+              className="min-h-[44px] rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-900 focus:border-slate-900 focus:outline-none"
+            >
+              {state.tables.map((t) => (
+                <option key={t.id} value={t.tableId}>
+                  Table {t.tableId}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              onClick={onOpenQRModal}
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-800 hover:bg-slate-50 whitespace-nowrap"
+            >
+              <QrCode className="h-4 w-4" aria-hidden="true" />
+              Table QR
+            </button>
+          </div>
+        )}
       </div>
 
       {errorMsg && (

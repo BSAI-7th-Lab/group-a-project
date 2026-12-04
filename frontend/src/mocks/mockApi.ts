@@ -154,7 +154,120 @@ export function createMockStore() {
       return state;
     }
 
-    return state; // KDS / floorplan / seating: unchanged in mock mode
+    if ((m = url.match(/^\/api\/kds\/items\/([^/]+)\/plated$/))) {
+      const itemId = m[1];
+      const now = Date.now();
+      for (const tk of state.tickets) {
+        for (const it of tk.items) {
+          if (it.id === itemId && it.status !== 'plated' && it.status !== 'delivered') {
+            it.status = 'plated';
+            it.platedAt = now;
+            const isDrink = it.station === 'bar';
+            const wId = state.waiters[state.tasks.length % Math.max(1, state.waiters.length)]?.id ?? 'w1';
+            state.tasks = [
+              ...state.tasks,
+              {
+                id: `task-${isDrink ? 'drink' : 'hot'}-${itemId}`,
+                kind: isDrink ? 'drink_delivery' : 'hot_delivery',
+                tableId: it.tableId,
+                targetNodeId: `table-${it.tableId}`,
+                pickupNodeId: isDrink ? 'station-bar' : 'station-kitchen',
+                title: `T${it.tableId} ${it.name}${isDrink ? '' : ' (HOT)'}`,
+                urgency: isDrink ? 'normal' : 'hot',
+                createdAt: now,
+                readyAt: now,
+                assignedWaiterId: wId,
+                sequenceIndex: 0,
+                estimatedWalkSeconds: 20,
+                delayedCount: 0,
+                orderItemId: itemId,
+              },
+            ];
+            log(`Marked ${it.name} ready for Table ${it.tableId}`);
+          }
+        }
+      }
+      return state;
+    }
+
+    if ((m = url.match(/^\/api\/kds\/tickets\/([^/]+)\/ready$/))) {
+      const ticketId = m[1];
+      const now = Date.now();
+      const tk = state.tickets.find((t) => t.id === ticketId);
+      if (tk) {
+        for (const it of tk.items) {
+          if (it.status !== 'plated' && it.status !== 'delivered') {
+            it.status = 'plated';
+            it.platedAt = now;
+            const isDrink = it.station === 'bar';
+            const wId = state.waiters[state.tasks.length % Math.max(1, state.waiters.length)]?.id ?? 'w1';
+            state.tasks = [
+              ...state.tasks,
+              {
+                id: `task-${isDrink ? 'drink' : 'hot'}-${it.id}`,
+                kind: isDrink ? 'drink_delivery' : 'hot_delivery',
+                tableId: it.tableId,
+                targetNodeId: `table-${it.tableId}`,
+                pickupNodeId: isDrink ? 'station-bar' : 'station-kitchen',
+                title: `T${it.tableId} ${it.name}${isDrink ? '' : ' (HOT)'}`,
+                urgency: isDrink ? 'normal' : 'hot',
+                createdAt: now,
+                readyAt: now,
+                assignedWaiterId: wId,
+                sequenceIndex: 0,
+                estimatedWalkSeconds: 20,
+                delayedCount: 0,
+                orderItemId: it.id,
+              },
+            ];
+          }
+        }
+        log(`Marked ticket ${ticketId} ready for Table ${tk.tableId}`);
+      }
+      return state;
+    }
+
+    if (url === '/api/tables/configure' && body && typeof body.count === 'number') {
+      const count = Math.max(1, Math.min(40, Math.floor(body.count)));
+      const existingById = new Map(state.tables.map((t) => [t.tableId ?? 0, t]));
+      const cols = Math.max(4, Math.min(8, Math.ceil(Math.sqrt(count * 1.6))));
+      const rows = Math.max(1, Math.ceil(count / cols));
+      const nextTables = [];
+      for (let k = 1; k <= count; k++) {
+        const prev = existingById.get(k);
+        if (prev) {
+          nextTables.push(prev);
+        } else {
+          const idx = k - 1;
+          const col = idx % cols;
+          const row = Math.floor(idx / cols);
+          nextTables.push({
+            id: `table-${k}`,
+            kind: 'table' as const,
+            tableId: k,
+            label: `T${k}`,
+            x: cols > 1 ? Math.round(140 + col * (720 / (cols - 1))) : 500,
+            y: rows > 1 ? Math.round(215 + row * (225 / (rows - 1))) : 320,
+            seats: 4,
+            status: 'free' as const,
+            pheromoneScore: 0.85,
+          });
+        }
+      }
+      state.tables = nextTables;
+      state.tasks = state.tasks.filter((t) => t.tableId <= count);
+      log(`Configured ${count} table(s)`);
+      return state;
+    }
+
+    if (url === '/api/floorplan' && body) {
+      if (Array.isArray(body.tables)) state.tables = body.tables;
+      if (Array.isArray(body.stations)) state.stations = body.stations;
+      if (Array.isArray(body.obstacles)) state.obstacles = body.obstacles;
+      return state;
+    }
+
+    return state; // seating: unchanged in mock mode
   }
 
   return {

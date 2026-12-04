@@ -629,6 +629,50 @@ class SwarmFloorCoordinator:
             )
             return self._run_pso_tick(reason="dish_plated")
 
+    def mark_ticket_ready(self, ticket_id: str) -> Dict[str, Any]:
+        with self._lock:
+            now = _now_ms()
+            ticket = next((tk for tk in self.state["tickets"] if tk["id"] == ticket_id), None)
+            if not ticket:
+                raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Ticket {ticket_id} not found")
+
+            plated_count = 0
+            table_id = int(ticket["tableId"])
+            for it in ticket["items"]:
+                if it["status"] in ("plated", "delivered"):
+                    continue
+                it["status"] = "plated"
+                it["platedAt"] = now
+                plated_count += 1
+                is_drink = it["station"] == "bar"
+                task_id = f"task-{'drink' if is_drink else 'hot'}-{it['id']}"
+                if not any(t["id"] == task_id for t in self.state["tasks"]):
+                    self.state["tasks"].append(
+                        {
+                            "id": task_id,
+                            "kind": "drink_delivery" if is_drink else "hot_delivery",
+                            "tableId": table_id,
+                            "targetNodeId": f"table-{table_id}",
+                            "pickupNodeId": "station-bar" if is_drink else "station-kitchen",
+                            "title": f"T{table_id} {it['name']}" + ("" if is_drink else " (HOT)"),
+                            "urgency": "normal" if is_drink else "hot",
+                            "createdAt": now,
+                            "readyAt": now,
+                            "assignedWaiterId": None,
+                            "sequenceIndex": 0,
+                            "estimatedWalkSeconds": 20,
+                            "delayedCount": 0,
+                            "orderItemId": it["id"],
+                        }
+                    )
+
+            if plated_count > 0:
+                self._log_event(
+                    "Kitchen",
+                    f"Marked {plated_count} item(s) ready on {ticket_id} (Table {table_id}) — waiter dispatch updated.",
+                )
+            return self._run_pso_tick(reason="ticket_ready")
+
     def mark_item_delayed(self, item_id: str, minutes: int = 10) -> Dict[str, Any]:
         with self._lock:
             found_item: Optional[Dict[str, Any]] = None
@@ -794,6 +838,74 @@ class SwarmFloorCoordinator:
             self._log_event("Owner Floor", "Updated floorplan geometry / obstacle state; rerouting swarm.")
             return self._run_pso_tick(reason="floorplan_updated")
 
+    def configure_tables(self, count: int) -> Dict[str, Any]:
+        with self._lock:
+            if not isinstance(count, int) or count < 1 or count > 40:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="Table count must be between 1 and 40",
+                )
+
+            existing_by_id = {
+                int(t["tableId"]): t
+                for t in self.state["tables"]
+                if t.get("tableId") is not None
+            }
+            cols = max(4, min(8, math.ceil(math.sqrt(count * 1.6))))
+            rows = max(1, math.ceil(count / cols))
+
+            next_tables: List[Dict[str, Any]] = []
+            for k in range(1, count + 1):
+                if k in existing_by_id:
+                    next_tables.append(existing_by_id[k])
+                else:
+                    idx = k - 1
+                    col = idx % cols
+                    row = idx // cols
+                    gx = round(140 + col * (720 / max(1, cols - 1))) if cols > 1 else 500
+                    gy = round(215 + row * (225 / max(1, rows - 1))) if rows > 1 else 320
+                    # Avoid exact overlap with an existing dragged table
+                    while any(math.hypot(gx - t["x"], gy - t["y"]) < 52 for t in next_tables):
+                        gx = min(900, gx + 58)
+                        if gx >= 900:
+                            gx = 140
+                            gy = min(470, gy + 58)
+                    next_tables.append(
+                        {
+                            "id": f"table-{k}",
+                            "kind": "table",
+                            "tableId": k,
+                            "label": f"T{k}",
+                            "x": gx,
+                            "y": gy,
+                            "seats": 4,
+                            "status": "free",
+                            "pheromoneScore": 0.85,
+                        }
+                    )
+
+            valid_table_ids = set(range(1, count + 1))
+            self.state["tables"] = next_tables
+            self.state["tasks"] = [t for t in self.state["tasks"] if t.get("tableId") in valid_table_ids]
+            self.state["tickets"] = [
+                tk for tk in self.state["tickets"] if tk.get("tableId") in valid_table_ids or tk.get("paid")
+            ]
+
+            valid_node_ids = {n["id"] for n in self.state["tables"] + self.state["stations"]}
+            kitchen = next(
+                (s for s in self.state["stations"] if s["id"] == "station-kitchen"),
+                {"id": "station-kitchen", "x": 180, "y": 95},
+            )
+            for w in self.state["waiters"]:
+                if w["currentNodeId"] not in valid_node_ids:
+                    w["currentNodeId"] = kitchen["id"]
+                    w["x"] = kitchen["x"]
+                    w["y"] = kitchen["y"]
+
+            self._rebuild_engine(preserve_memory=True)
+            self._log_event("Owner Admin", f"Configured restaurant floor for {count} table(s).")
+            return self._run_pso_tick(reason="tables_configured")
+
     def recommend_seating(self, party_size: int) -> List[Dict[str, Any]]:
         with self._lock:
             recs: List[Dict[str, Any]] = []
@@ -874,6 +986,13 @@ def api_kds_item_plated(item_id: str) -> Dict[str, Any]:
     return next_state
 
 
+@swarm_router.post("/api/kds/tickets/{ticket_id}/ready")
+def api_kds_ticket_ready(ticket_id: str) -> Dict[str, Any]:
+    next_state = coordinator.mark_ticket_ready(ticket_id)
+    ws_hub.broadcast_sync(next_state)
+    return next_state
+
+
 @swarm_router.post("/api/kds/items/{item_id}/delay")
 def api_kds_item_delay(item_id: str, payload: Optional[Dict[str, Any]] = Body(default=None)) -> Dict[str, Any]:
     minutes = int((payload or {}).get("minutes", 10))
@@ -927,6 +1046,14 @@ def api_demo_rush() -> Dict[str, Any]:
 @swarm_router.post("/api/floorplan")
 def api_update_floorplan(payload: Dict[str, Any] = Body(...)) -> Dict[str, Any]:
     next_state = coordinator.update_floorplan(payload)
+    ws_hub.broadcast_sync(next_state)
+    return next_state
+
+
+@swarm_router.post("/api/tables/configure")
+def api_configure_tables(payload: Dict[str, Any] = Body(...)) -> Dict[str, Any]:
+    count = payload.get("count")
+    next_state = coordinator.configure_tables(count)
     ws_hub.broadcast_sync(next_state)
     return next_state
 

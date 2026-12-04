@@ -2,11 +2,30 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
-import {defineConfig} from 'vite';
+import {defineConfig, type ProxyOptions} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
 
-// Backend (Member 2) address for dev. Override: VITE_BACKEND_URL=http://localhost:8000 npm run dev
-const BACKEND = process.env.VITE_BACKEND_URL ?? 'http://localhost:8000';
+// FastAPI backend address for dev. Override: VITE_BACKEND_URL=http://127.0.0.1:8000 npm run dev
+// 127.0.0.1 (not "localhost") avoids Node resolving to IPv6 ::1 while uvicorn binds IPv4 only.
+const BACKEND = process.env.VITE_BACKEND_URL ?? 'http://127.0.0.1:8000';
+
+// Replace the noisy repeated ECONNREFUSED stack traces with one clear, throttled hint.
+let lastProxyWarn = 0;
+const quietProxyErrors: ProxyOptions['configure'] = (proxy) => {
+  proxy.on('error', (err: NodeJS.ErrnoException) => {
+    const now = Date.now();
+    if (now - lastProxyWarn < 10_000) return;
+    lastProxyWarn = now;
+    const refused = err.code === 'ECONNREFUSED' || err.name === 'AggregateError';
+    console.warn(
+      refused
+        ? `\n[proxy] Backend not reachable at ${BACKEND}. Start it from the repo root:\n` +
+            `        .\\.venv\\Scripts\\python.exe -m uvicorn app.main:app --reload --port 8000\n` +
+            `        (or open http://localhost:5173/?mock=1 to run without a backend)\n`
+        : `[proxy] ${err.message}`,
+    );
+  });
+};
 
 export default defineConfig(() => {
   return {
@@ -109,8 +128,8 @@ export default defineConfig(() => {
     },
     server: {
       proxy: {
-        '/api': {target: BACKEND, changeOrigin: true},
-        '/ws': {target: BACKEND.replace(/^http/, 'ws'), ws: true},
+        '/api': {target: BACKEND, changeOrigin: true, configure: quietProxyErrors},
+        '/ws': {target: BACKEND.replace(/^http/, 'ws'), ws: true, configure: quietProxyErrors},
       },
       hmr: process.env.DISABLE_HMR !== 'true',
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
